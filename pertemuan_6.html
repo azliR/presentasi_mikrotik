@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Otomatisasi IP Klien (DHCP Server)</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Otomatisasi IP Klien (DHCP Server)
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 6: DHCP Server & IP Pool
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Apa itu DHCP Server dan mengapa penting?</li>
+        <li>Konsep DHCP Lease dan IP Pool</li>
+        <li>Perbedaan DHCP Server vs DHCP Client</li>
+        <li>Implementasi DHCP Server di MikroTik</li>
+        <li>Wizard DHCP Server MikroTik</li>
+        <li>Praktikum: Membuat DHCP Server di interface LAN</li>
+        <li>Testing otomatisasi IP di klien</li>
+        <li>Troubleshooting DHCP Server</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Apa itu DHCP Server? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Apa itu DHCP Server?</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        DHCP Server adalah layanan yang memberikan IP Address secara otomatis kepada klien yang meminta.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Otomatis</h3>
+          <p>Tanpa setting manual di perangkat klien</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Efisien</h3>
+          <p>Mencegah konflik IP dan pengelolaan mudah</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Skalabel</h3>
+          <p>Mudah menambahkan perangkat baru ke jaringan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: DHCP Server vs DHCP Client -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        DHCP Server vs DHCP Client
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">DHCP Server</h3>
+          <ul class="space-y-3">
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">S</span>
+              <span>Memberikan IP ke perangkat</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">S</span>
+              <span>Diaktifkan pada interface LAN</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">S</span>
+              <span>Router sebagai DHCP Server</span>
+            </li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">DHCP Client</h3>
+          <ul class="space-y-3">
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">C</span>
+              <span>Meminta IP dari server</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">C</span>
+              <span>Diaktifkan pada perangkat klien</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">C</span>
+              <span>Laptop/PC sebagai DHCP Client</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Konsep DHCP Lease -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Konsep DHCP Lease
+      </h2>
+      <p class="text-xl mb-8">
+        Lease adalah periode waktu dimana IP Address "disewakan" ke perangkat klien.
+      </p>
+      <div class="theme-panel p-6 rounded-lg">
+        <h3 class="font-bold text-lg mb-4">Cara Kerja DHCP Lease:</h3>
+        <ol class="list-decimal list-inside space-y-3">
+          <li>Klien mengirim permintaan DHCP Discover</li>
+          <li>Server merespons dengan DHCP Offer (IP yang tersedia)</li>
+          <li>Klien meminta IP dengan DHCP Request</li>
+          <li>Server memberikan IP dengan DHCP ACK (Acknowledgment)</li>
+          <li>IP "disewakan" selama periode lease (misal: 1 jam)</li>
+          <li>Sebelum habis lease, klien memperpanjang (renew)</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Slide 6: Konsep IP Pool -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Konsep IP Pool
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 class="font-bold text-lg mb-3">IP Pool adalah:</h3>
+            <ul class="space-y-2">
+              <li>• Rentang IP yang disediakan untuk klien</li>
+              <li>• Misal: 192.168.10.100 - 192.168.10.200</li>
+              <li>• IP diluar rentang TIDAK akan diberikan</li>
+              <li>• Mencegah konflik dengan IP statis</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-3">Contoh:</h3>
+            <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg">
+              <p class="font-mono">Pool: 192.168.10.100-200</p>
+              <p class="mt-2">Network: 192.168.10.0/24</p>
+              <p class="mt-2">Gateway: 192.168.10.1</p>
+              <p class="mt-2">DNS: 8.8.8.8</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Manfaat DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Manfaat DHCP Server
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Manajemen Jaringan</h3>
+          <ul class="space-y-2">
+            <li>• Tidak perlu setting IP manual</li>
+            <li>• Memudahkan penambahan perangkat baru</li>
+            <li>• Mencegah konflik IP</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Konfigurasi Otomatis</h3>
+          <ul class="space-y-2">
+            <li>• IP Address</li>
+            <li>• Subnet Mask</li>
+            <li>• Default Gateway</li>
+            <li>• DNS Server</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Konfigurasi DHCP Server di MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi DHCP Server di MikroTik
+      </h2>
+      <p class="text-lg mb-6">
+        MikroTik menyediakan wizard untuk mempermudah konfigurasi:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > DHCP Server</strong> di WinBox</li>
+        <li>Klik tombol <strong>DHCP Setup</strong> di pojok kanan atas</li>
+        <li>Ikuti wizard yang muncul:</li>
+        <ul class="list-disc list-inside ml-6 mt-2">
+          <li>Pilih interface LAN (contoh: ether2)</li>
+          <li>Tentukan network dan gateway (contoh: 192.168.10.0/24, gateway: 192.168.10.1)</li>
+          <li>Tentukan rentang IP untuk klien (IP Pool)</li>
+          <li>Tentukan DNS server</li>
+        </ul>
+        <li>Klik <strong>OK</strong> untuk menyelesaikan konfigurasi</li>
+      </ol>
+    </div>
+
+    <!-- Slide 9: Langkah-langkah DHCP Setup Wizard -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Langkah-langkah DHCP Setup Wizard
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah 1</h3>
+          <p>Pilih interface LAN</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah 2</h3>
+          <p>Tentukan IP gateway (umumnya IP router sendiri)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah 3</h3>
+          <p>Isi rentang IP untuk pool klien</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah 4</h3>
+          <p>Isi DNS server (bisa dari ISP atau Google 8.8.8.8)</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>Catatan:</strong> Wizard akan membuat IP Pool, DHCP Network, dan DHCP Server sekaligus.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 10: Konfigurasi Manual DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Alternatif: Konfigurasi Manual DHCP Server
+      </h2>
+      <p class="text-lg mb-6">
+        Jika tidak menggunakan wizard, konfigurasi dilakukan secara bertahap:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li><strong>Buat IP Pool:</strong> IP > Pool, tambahkan rentang IP</li>
+        <li><strong>Buat DHCP Network:</strong> IP > DHCP Server > DHCP Networks, tentukan gateway, DNS</li>
+        <li><strong>Buat DHCP Server:</strong> IP > DHCP Server > Servers, pilih interface dan pool</li>
+        <li><strong>Verifikasi:</strong> Pastikan semua komponen terkonfigurasi</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">IP Pool → DHCP Network → DHCP Server</p>
+        <p class="mt-2">Urutan penting untuk konfigurasi DHCP Server</p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Komponen DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Komponen DHCP Server
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Pool</h3>
+          <p>Menentukan rentang IP yang akan dibagikan</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Network</h3>
+          <p>Menentukan gateway, DNS, dan opsi jaringan</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Server</h3>
+          <p>Menentukan interface dan mengaktifkan layanan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 12: Praktikum - DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Membuat DHCP Server
+      </h2>
+      <p class="text-lg mb-6">
+        Menggunakan interface LAN ether2:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Pool</h3>
+          <p>Start Address: 192.168.10.100</p>
+          <p>End Address: 192.168.10.200</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Network</h3>
+          <p>Network: 192.168.10.0/24</p>
+          <p>Gateway: 192.168.10.1</p>
+          <p>DNS Server: 8.8.8.8</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Server</h3>
+          <p>Interface: ether2</p>
+          <p>Address Pool: (yang dibuat sebelumnya)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Pengujian</h3>
+          <p>Setting laptop ke DHCP</p>
+          <p>Cek IP yang diterima</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Testing di Klien -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Testing di Klien (Laptop/PC)
+      </h2>
+      <p class="text-lg mb-6">
+        Setelah DHCP server aktif, lakukan di klien:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka Network Settings di klien</li>
+        <li>Ubah setting IP dari "Use following IP" ke "Obtain IP automatically"</li>
+        <li>Restart koneksi jaringan atau lakukan <code>ipconfig /release</code> dan <code>ipconfig /renew</code></li>
+        <li>Cek IP yang diterima: <code>ipconfig</code> di Command Prompt</li>
+        <li>Harus mendapat IP dari rentang pool (misal: 192.168.10.100-an)</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">IPv4 Address: 192.168.10.105 (DHCP-assigned)</p>
+        <p class="mt-2">Subnet Mask: 255.255.255.0</p>
+        <p class="mt-2">Default Gateway: 192.168.10.1</p>
+      </div>
+    </div>
+
+    <!-- Slide 14: Melihat Lease di MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Melihat Lease di MikroTik
+      </h2>
+      <p class="text-lg mb-6">
+        Untuk melihat klien yang sedang terhubung:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > DHCP Server > Lease</strong> di WinBox</li>
+        <li>Di sini akan terlihat semua klien yang sedang mendapatkan IP dari server</li>
+        <li>Informasi yang ditampilkan: IP Address, MAC Address, Klien, Status</li>
+        <li>Kolom <strong>Active Address</strong> menunjukkan IP yang sedang digunakan</li>
+        <li>Kolom <strong>Expires in</strong> menunjukkan waktu berapa lama lagi lease akan habis</li>
+      </ol>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Langkah ini mencakup Langkah Kerja d pada soal:</strong> Membuat dan mengelola DHCP Server untuk membagikan IP otomatis ke klien.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 15: Troubleshooting DHCP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting DHCP</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Klien tidak dapat IP</h3>
+          <p>Periksa koneksi fisik dan setting DHCP server</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP tidak sesuai rentang</h3>
+          <p>Cek konfigurasi IP Pool dan DHCP Network</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Lease tidak muncul</h3>
+          <p>Cek apakah DHCP Server aktif dan interface benar</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Klien tidak bisa internet</h3>
+          <p>Cek NAT (Masquerade) dan gateway</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 16: Perintah Terminal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Alternatif: Perintah Terminal
+      </h2>
+      <p class="text-lg mb-6">
+        Konfigurasi DHCP Server via terminal:
+      </p>
+      <pre class="bg-slate-900 text-green-400 p-4 rounded-lg text-sm">
+/ip pool add name=pool_lan ranges=192.168.10.100-192.168.10.200
+/ip dhcp-server network add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8
+/ip dhcp-server add name=server_lan interface=ether2 address-pool=pool_lan disabled=no
+      </pre>
+      <div class="mt-4 p-4 bg-gray-900/50 rounded-lg">
+        <p class="font-mono text-sm">
+          /ip pool add name=pool_lan ranges=192.168.10.100-192.168.10.200<br>
+          /ip dhcp-server network add address=192.168.10.0/24 gateway=192.168.10.1 dns-server=8.8.8.8<br>
+          /ip dhcp-server add name=server_lan interface=ether2 address-pool=pool_lan disabled=no
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 17: DHCP Options Tambahan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        DHCP Options Tambahan
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Waktu Lease</h3>
+          <p>Berapa lama IP disewakan (default: 1 jam)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS</h3>
+          <p>Server DNS untuk menerjemahkan nama domain</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">WINS</h3>
+          <p>Windows Internet Naming Service (untuk jaringan Windows)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">NTP</h3>
+          <p>Network Time Protocol (untuk sinkronisasi waktu)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 18: Praktikum Lengkap -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum Lengkap: DHCP Server
+      </h2>
+      <p class="text-lg mb-6">
+        Gabungkan semua yang telah dipelajari:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Reset konfigurasi router ke default</li>
+        <li>Konfigurasi DHCP Client di interface WAN (ether1) - dapat IP dari ISP</li>
+        <li>Setting IP statis di interface LAN (ether2): 192.168.10.1/24</li>
+        <li>Setting NAT (Masquerade) di firewall dari pertemuan sebelumnya</li>
+        <li>Buat DHCP Server di interface LAN (ether2) menggunakan wizard</li>
+        <li>Setting pool: 192.168.10.100-200, gateway: 192.168.10.1, DNS: 8.8.8.8</li>
+        <li>Test dari klien: setting IP ke otomatis, dapat IP dan bisa internet</li>
+      </ol>
+    </div>
+
+    <!-- Slide 19: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>DHCP Server memberikan IP Address secara otomatis kepada klien</li>
+        <li>MikroTik menyediakan wizard DHCP Setup untuk mempermudah konfigurasi</li>
+        <li>Konfigurasi DHCP Server melibatkan IP Pool, DHCP Network, dan DHCP Server</li>
+        <li>Lease adalah periode waktu sewa IP Address untuk klien</li>
+        <li>IP Pool menentukan rentang IP yang akan dibagikan ke klien</li>
+        <li>DHCP Server sangat penting untuk manajemen jaringan yang efisien</li>
+      </ul>
+    </div>
+
+    <!-- Slide 20: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

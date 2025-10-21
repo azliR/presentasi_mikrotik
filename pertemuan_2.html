@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Konsep Fundamental - IP Address</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Konsep Fundamental - IP Address
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 2: IP Address, Subnet Mask, dan Gateway
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Anatomi IP Address v4 (32-bit, 4 oktet)</li>
+        <li>Fungsi Subnet Mask: Penentu Network ID dan Host ID</li>
+        <li>Fungsi Gateway: Gerbang keluar menuju jaringan lain/internet</li>
+        <li>Konsep IP Private vs IP Public</li>
+        <li>Penyetelan IP Address pada interface MikroTik</li>
+        <li>Penyetelan IP Address pada laptop sebagai klien</li>
+        <li>Testing koneksi menggunakan perintah ping</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Apa itu IP Address? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Apa itu IP Address?</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        IP Address adalah alamat unik yang diberikan kepada perangkat dalam jaringan komputer untuk memungkinkan komunikasi antar perangkat.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IPv4</h3>
+          <p>Menggunakan 32-bit, contoh: 192.168.1.1</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IPv6</h3>
+          <p>Menggunakan 128-bit, contoh: 2001:0db8:85a3::</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Kita Fokus ke IPv4</h3>
+          <p>Karena lebih umum digunakan di jaringan lokal</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Anatomi IPv4 -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Anatomi IPv4
+      </h2>
+      <div class="theme-panel-soft p-8 rounded-lg backdrop-blur-sm">
+        <p class="text-xl font-mono text-center">192.168.10.1</p>
+        <div class="grid grid-cols-4 gap-4 mt-6">
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">192</p>
+            <p class="text-sm theme-muted">Oktet 1</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">168</p>
+            <p class="text-sm theme-muted">Oktet 2</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">10</p>
+            <p class="text-sm theme-muted">Oktet 3</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">1</p>
+            <p class="text-sm theme-muted">Oktet 4</p>
+          </div>
+        </div>
+        <p class="mt-6 text-center">32 bit (4 oktet x 8 bit) = 2^32 alamat</p>
+      </div>
+    </div>
+
+    <!-- Slide 5: Klasifikasi IP Address -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Klasifikasi IP Address
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">IP Private</h3>
+          <p>Alamat internal dalam jaringan lokal</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li>10.x.x.x (Kelas A)</li>
+            <li>172.16.x.x - 172.31.x.x (Kelas B)</li>
+            <li>192.168.x.x (Kelas C)</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">IP Public</h3>
+          <p>Alamat yang dapat diakses di internet</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li>Milik ISP atau organisasi</li>
+            <li>Harus unik di seluruh dunia</li>
+            <li>Contoh: 8.8.8.8 (Google DNS)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Subnet Mask -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Subnet Mask
+      </h2>
+      <p class="text-xl mb-8">
+        Subnet mask adalah alat untuk membagi IP Address menjadi Network ID dan Host ID.
+      </p>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Network ID</h3>
+          <p>Bagian yang menunjukkan ID jaringan</p>
+          <p class="mt-4 font-mono">192.168.10.<span class="text-red-500">0</span></p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Host ID</h3>
+          <p>Bagian yang menunjukkan ID perangkat</p>
+          <p class="mt-4 font-mono">192.168.10.<span class="text-green-500">1</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Contoh Subnet Mask -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Contoh Subnet Mask Umum
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">/24 atau 255.255.255.0</h3>
+          <p>Network: 256 host per jaringan</p>
+          <p class="font-mono">192.168.1.x</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">/16 atau 255.255.0.0</h3>
+          <p>Network: 65,536 host per jaringan</p>
+          <p class="font-mono">172.16.x.x</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">/8 atau 255.0.0.0</h3>
+          <p>Network: 16 juta host per jaringan</p>
+          <p class="font-mono">10.x.x.x</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">/30 atau 255.255.255.252</h3>
+          <p>Network: 2 host (untuk koneksi point-to-point)</p>
+          <p class="font-mono">192.168.1.0/30</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Gateway -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Gateway
+      </h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        Gateway adalah alamat IP dari perangkat (biasanya router) yang menjadi gerbang keluar dari jaringan lokal menuju jaringan lain atau internet.
+      </p>
+      <div class="theme-panel p-6 rounded-lg">
+        <h3 class="font-bold text-lg mb-3">Contoh:</h3>
+        <p>Jika laptop dengan IP 192.168.10.2 ingin mengakses internet,</p>
+        <p>maka harus melalui gateway, misalnya 192.168.10.1</p>
+        <p class="mt-4 text-center font-mono text-lg">Laptop → Gateway → Internet</p>
+      </div>
+    </div>
+
+    <!-- Slide 9: Analogi IP Address -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Analogi IP Address
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Alamat Rumah</h3>
+          <p>IP Address = Nomor Rumah dan Nama Jalan</p>
+          <p class="mt-4">Subnet Mask = Batas Kelurahan</p>
+          <p class="mt-2">Gateway = Gerbang Masuk Perumahan</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Alamat pada Surat</h3>
+          <p>Alamat IP mengarahkan data ke perangkat yang benar</p>
+          <p class="mt-4">Tanpa alamat yang benar, data tidak akan sampai</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 10: Penyetelan IP di MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Penyetelan IP di MikroTik (GUI)
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka WinBox dan sambungkan ke router</li>
+        <li>Arahkan ke menu <strong>IP > Addresses</strong></li>
+        <li>Klik tombol <strong>+</strong> untuk menambah IP Address baru</li>
+        <li>Pilih interface (contoh: ether2)</li>
+        <li>Masukkan alamat IP dengan subnet (contoh: 192.168.10.1/24)</li>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono"><strong>Contoh:</strong> 192.168.10.1/24</p>
+        <p>Artinya: IP 192.168.10.1 dengan subnet mask 255.255.255.0</p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Praktikum - Setting IP Router -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Setting IP pada Router
+      </h2>
+      <p class="text-lg mb-6">
+        Memberikan IP Address statis pada interface <code>ether2</code> di MikroTik
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Set IP untuk interface: <strong>192.168.10.1/24</strong></li>
+        <li>Interface: <strong>ether2</strong></li>
+        <li>Gateway: Tidak perlu diisi (router ini adalah gateway)</li>
+        <li>DNS: Tidak perlu diisi untuk saat ini</li>
+      </ol>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Perhatian:</strong> Pastikan tidak ada perangkat lain yang menggunakan IP yang sama (192.168.10.1) untuk menghindari konflik IP.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 12: Setting IP pada Laptop -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP pada Laptop Siswa
+      </h2>
+      <p class="text-lg mb-6">
+        Memberikan IP Address statis pada laptop siswa untuk terhubung ke router
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Address</h3>
+          <p>192.168.10.2</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Subnet Mask</h3>
+          <p>255.255.255.0</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Default Gateway</h3>
+          <p>192.168.10.1</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS</h3>
+          <p>8.8.8.8</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Setting IP di Windows -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP di Windows
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka <strong>Control Panel > Network and Internet > Network and Sharing Center</strong></li>
+        <li>Klik <strong>Change adapter settings</strong></li>
+        <li>Klik kanan pada koneksi jaringan yang aktif > <strong>Properties</strong></li>
+        <li>Pilih <strong>Internet Protocol Version 4 (TCP/IPv4)</strong> > <strong>Properties</strong></li>
+        <li>Pilih <strong>Use the following IP address</strong></li>
+        <li>Masukkan IP Address, Subnet mask, dan Default gateway sesuai konfigurasi</li>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+      </ol>
+    </div>
+
+    <!-- Slide 14: Testing Koneksi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Testing Koneksi: Perintah Ping
+      </h2>
+      <p class="text-lg mb-6">
+        Perintah ping digunakan untuk menguji koneksi jaringan antar perangkat
+      </p>
+      <div class="theme-panel p-4 rounded-lg">
+        <p class="font-mono">C:\> ping 192.168.10.1</p>
+        <p class="mt-4">Hasil yang diharapkan:</p>
+        <pre class="bg-slate-900 text-green-400 p-3 rounded mt-2">
+Reply from 192.168.10.1: bytes=32 time=2ms TTL=64
+Reply from 192.168.10.1: bytes=32 time=1ms TTL=64
+Reply from 192.168.10.1: bytes=32 time=1ms TTL=64
+Ping statistics for 192.168.10.1:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+        </pre>
+      </div>
+    </div>
+
+    <!-- Slide 15: Praktikum - Testing Koneksi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Testing Koneksi
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Set IP pada laptop siswa (192.168.10.2/24)</li>
+        <li>Set gateway ke 192.168.10.1</li>
+        <li>Buka Command Prompt (cmd)</li>
+        <li>Ketik perintah: <code>ping 192.168.10.1</code></li>
+        <li>Jika berhasil, akan muncul pesan "Reply from..."</li>
+        <li>Jika gagal, akan muncul pesan "Request timed out"</li>
+      </ol>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>"Hello, World!" dalam jaringan:</strong> Tes koneksi pertama yang berhasil antara laptop dan router.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 16: Troubleshooting IP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting IP</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Ping Gagal</h3>
+          <p>Periksa konfigurasi IP dan kabel</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Konflik IP</h3>
+          <p>Dua perangkat menggunakan IP yang sama</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Subnet Berbeda</h3>
+          <p>Perangkat dalam subnet yang tidak sama</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Gateway Salah</h3>
+          <p>Tidak bisa akses jaringan luar</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 17: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>IP Address adalah alamat unik perangkat dalam jaringan</li>
+        <li>IPv4 menggunakan format 4 oktet (32-bit), contoh: 192.168.1.1</li>
+        <li>Subnet mask menentukan batas network dan host dalam IP</li>
+        <li>Gateway adalah gerbang keluar jaringan lokal</li>
+        <li>IP Private untuk jaringan lokal, IP Public untuk internet</li>
+        <li>Perintah ping untuk menguji koneksi antar perangkat</li>
+      </ul>
+    </div>
+
+    <!-- Slide 18: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

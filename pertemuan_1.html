@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pengenalan Dunia Jaringan & MikroTik</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Pengenalan Dunia Jaringan & MikroTik
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 1: Dasar-dasar Jaringan Komputer
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Apa itu Jaringan Komputer (LAN, WAN, Internet)?</li>
+        <li>Fungsi perangkat jaringan: Router, Switch, Access Point</li>
+        <li>Pengenalan MikroTik: RouterOS dan RouterBoard</li>
+        <li>Pengenalan aplikasi WinBox sebagai alat konfigurasi utama</li>
+        <li>Cara terhubung ke router untuk pertama kali (via MAC Address)</li>
+        <li>Langkah-langkah praktikum: Instalasi WinBox dan koneksi awal</li>
+        <li>Reset konfigurasi dasar router</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Apa itu Jaringan Komputer? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Apa itu Jaringan Komputer?</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        Jaringan komputer adalah kumpulan dua atau lebih perangkat yang saling terhubung untuk berbagi informasi dan sumber daya.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">LAN (Local Area Network)</h3>
+          <p>Jaringan dalam area kecil (sekolah, kantor)</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">WAN (Wide Area Network)</h3>
+          <p>Jaringan dalam area luas (kota, negara)</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Internet</h3>
+          <p>Jaringan global yang menghubungkan jutaan perangkat</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Fungsi Perangkat Jaringan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Fungsi Perangkat Jaringan
+      </h2>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Router</h3>
+          <p>Menghubungkan jaringan yang berbeda dan menentukan jalur terbaik untuk data</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Switch</h3>
+          <p>Menghubungkan perangkat dalam satu jaringan lokal</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Access Point</h3>
+          <p>Menghubungkan perangkat nirkabel ke jaringan kabel</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Modem</h3>
+          <p>Mengubah sinyal digital ke analog dan sebaliknya</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Pengenalan MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Pengenalan MikroTik
+      </h2>
+      <p class="text-xl mb-8">
+        MikroTik adalah perusahaan Latvia yang mengembangkan sistem operasi jaringan yang disebut RouterOS.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">RouterOS</h3>
+          <p>Sistem operasi berbasis Linux yang menjalankan perangkat MikroTik</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">RouterBoard</h3>
+          <p>Perangkat keras MikroTik yang menjalankan RouterOS</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: MikroTik Products -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Produk MikroTik
+      </h2>
+      <div class="grid grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg">
+          <h3 class="font-bold text-xl mb-2">RouterBoard</h3>
+          <p>Perangkat keras MikroTik: RB941, RB951, hAP lite</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg">
+          <h3 class="font-bold text-xl mb-2">RouterOS</h3>
+          <p>Sistem operasi MikroTik untuk komputer PC</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg">
+          <h3 class="font-bold text-xl mb-2">Cloud Router</h3>
+          <p>RouterOS berbasis cloud</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg">
+          <h3 class="font-bold text-xl mb-2">WinBox</h3>
+          <p>Alat konfigurasi MikroTik berbasis GUI</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: WinBox -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Pengenalan WinBox
+      </h2>
+      <p class="text-xl mb-8">
+        WinBox adalah aplikasi konfigurasi grafis yang digunakan untuk mengelola perangkat MikroTik.
+      </p>
+      <div class="space-y-4">
+        <p class="text-lg">
+          <strong class="font-semibold text-green-400">
+            Keunggulan WinBox:
+          </strong>
+        </p>
+        <ul class="list-disc list-inside text-lg space-y-2">
+          <li>Antarmuka grafis yang mudah digunakan</li>
+          <li>Mudah dipasang di Windows, Linux, dan macOS</li>
+          <li>Mendukung koneksi via MAC Address</li>
+          <li>Fitur lengkap untuk konfigurasi jaringan</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 8: Konektivitas ke Router -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konektivitas ke Router MikroTik
+      </h2>
+      <p class="text-xl mb-6">
+        Ada beberapa cara untuk terhubung ke router MikroTik:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">1. MAC Address</h3>
+          <p>Tanpa IP, cocok untuk koneksi pertama kali</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">2. IP Address</h3>
+          <p>Setelah konfigurasi awal selesai</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">3. Serial Console</h3>
+          <p>Untuk troubleshooting mendalam</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">4. SSH/Telnet</h3>
+          <p>Untuk remote management</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Konektivitas via MAC Address -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Konektivitas via MAC Address
+      </h2>
+      <p class="text-xl mb-6">
+        Ini adalah metode utama untuk koneksi awal ke router MikroTik.
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Hubungkan kabel jaringan dari laptop ke port LAN router</li>
+        <li>Nyalakan WinBox</li>
+        <li>Klik tab "Neighbor" atau "MAC" di WinBox</li>
+        <li>Pilih router berdasarkan MAC Address</li>
+        <li>Klik "Connect" untuk membuka jendela konfigurasi</li>
+      </ol>
+      <div class="mt-6 p-4 bg-red-900/30 rounded-lg border border-red-500">
+        <p class="text-red-300">
+          <strong>Catatan:</strong> Pastikan firewall Windows tidak memblokir WinBox agar bisa menemukan router via MAC Address.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 10: Praktikum - Instalasi WinBox -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum 1: Instalasi WinBox
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka browser dan kunjungi <strong>www.mikrotik.com</strong></li>
+        <li>Pilih menu "Download" di pojok kanan atas</li>
+        <li>Pilih "WinBox" dan klik "Download" untuk sistem operasi Anda</li>
+        <li>Ekstrak dan jalankan WinBox.exe</li>
+        <li>Pastikan WinBox dapat dijalankan tanpa error</li>
+      </ol>
+    </div>
+
+    <!-- Slide 11: Praktikum - Koneksi ke Router -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum 2: Koneksi ke Router
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Hubungkan laptop ke port 2 router MikroTik menggunakan kabel UTP</li>
+        <li>Buka WinBox</li>
+        <li>Klik tab "Neighbor" untuk mencari router secara otomatis</li>
+        <li>Pilih router Anda berdasarkan MAC Address</li>
+        <li>Klik "Connect" untuk membuka interface WinBox</li>
+        <li>Login dengan default username: <strong>admin</strong> (tanpa password)</li>
+      </ol>
+    </div>
+
+    <!-- Slide 12: Praktikum - Reset Konfigurasi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum 3: Reset Konfigurasi
+      </h2>
+      <p class="text-xl mb-6">
+        Penting dilakukan untuk memastikan router dalam keadaan kosong.
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>System > Reset Configuration</strong></li>
+        <li>Klik tombol "Reset Selected" di pojok kanan atas</li>
+        <li>Konfirmasi reset dengan klik "Yes"</li>
+        <li>Tunggu proses selesai dan router akan restart otomatis</li>
+        <li>Tunggu sekitar 1-2 menit hingga router siap digunakan</li>
+      </ol>
+    </div>
+
+    <!-- Slide 13: Menu Utama WinBox -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Menu Utama WinBox</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interfaces</h3>
+          <p>Konfigurasi semua interface jaringan (ethernet, wireless)</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP</h3>
+          <p>Alamat IP, DHCP, DNS, Firewall, Routing</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">System</h3>
+          <p>Identitas, login, scheduler, file, reset</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">PPP</h3>
+          <p>Point-to-Point Protocol (PPPoE, L2TP)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 14: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>Jaringan komputer menghubungkan perangkat untuk berbagi data dan sumber daya</li>
+        <li>Router menghubungkan jaringan berbeda, Switch menghubungkan perangkat dalam satu jaringan</li>
+        <li>MikroTik menyediakan RouterOS dan RouterBoard untuk kebutuhan jaringan</li>
+        <li>WinBox adalah alat utama untuk konfigurasi MikroTik</li>
+        <li>Koneksi awal ke router bisa dilakukan via MAC Address</li>
+        <li>Reset konfigurasi penting untuk memastikan router dalam keadaan kosong</li>
+      </ul>
+    </div>
+
+    <!-- Slide 15: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

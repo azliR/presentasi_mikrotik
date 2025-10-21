@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Membangun Jaringan untuk Guru, Siswa, dan TU</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Membangun Jaringan untuk Guru, Siswa, dan TU
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 7: Segmentasi Jaringan & Interface
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Konsep segmentasi jaringan menggunakan interface fisik</li>
+        <li>Perencanaan alokasi interface: ether2 (Siswa), ether3 (Guru), ether4 (Tata Usaha)</li>
+        <li>Reset konfigurasi router ke default</li>
+        <li>Ulangi konfigurasi DHCP Client & Firewall NAT</li>
+        <li>Setting IP Address untuk interface Guru, Siswa, dan TU</li>
+        <li>Verifikasi konfigurasi interface</li>
+        <li>Penerapan konsep CIDR dari pertemuan sebelumnya</li>
+        <li>Simulasi konfigurasi sesuai soal ujian</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Konsep Segmentasi Jaringan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Konsep Segmentasi Jaringan</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        Segmentasi jaringan adalah pembagian satu jaringan besar menjadi beberapa jaringan kecil untuk keamanan dan manajemen.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Keamanan</h3>
+          <p>Isolasi akses antar kelompok</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Manajemen</h3>
+          <p>Mudah mengelola dan mengontrol lalu lintas</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Performa</h3>
+          <p>Mengurangi lalu lintas yang tidak perlu</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Analogi Segregasi Jaringan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Analogi Segregasi Jaringan
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="flex flex-col items-center space-y-4">
+          <div class="text-center">
+            <p class="text-xl font-bold mb-4">Seperti Gedung Sekolah</p>
+          </div>
+          
+          <div class="grid grid-cols-3 gap-8 mb-4">
+            <div class="bg-blue-500 text-white p-4 rounded-lg w-32 text-center">
+              <p>Area Siswa</p>
+              <p class="text-sm">ether2</p>
+            </div>
+            <div class="bg-green-500 text-white p-4 rounded-lg w-32 text-center">
+              <p>Area Guru</p>
+              <p class="text-sm">ether3</p>
+            </div>
+            <div class="bg-yellow-500 text-white p-4 rounded-lg w-32 text-center">
+              <p>Area TU</p>
+              <p class="text-sm">ether4</p>
+            </div>
+          </div>
+          
+          <div class="text-center">
+            <p class="text-gray-600 dark:text-gray-400">Masing-masing area memiliki akses dan kontrol berbeda</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Perencanaan Interface -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Perencanaan Alokasi Interface
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold">ether1</p>
+            <p class="text-sm">WAN</p>
+            <p class="text-xs text-gray-500">Internet</p>
+          </div>
+          <div class="bg-blue-100 dark:bg-blue-900/50 p-4 rounded-lg text-center">
+            <p class="font-bold text-blue-700 dark:text-blue-300">ether2</p>
+            <p class="text-sm text-blue-700 dark:text-blue-300">LAN</p>
+            <p class="text-xs text-gray-500">Siswa</p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900/50 p-4 rounded-lg text-center">
+            <p class="font-bold text-green-700 dark:text-green-300">ether3</p>
+            <p class="text-sm text-green-700 dark:text-green-300">LAN</p>
+            <p class="text-xs text-gray-500">Guru</p>
+          </div>
+          <div class="bg-yellow-100 dark:bg-yellow-900/50 p-4 rounded-lg text-center">
+            <p class="font-bold text-yellow-700 dark:text-yellow-300">ether4</p>
+            <p class="text-sm text-yellow-700 dark:text-yellow-300">LAN</p>
+            <p class="text-xs text-gray-500">Tata Usaha</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Pembagian Subnet -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Pembagian Subnet untuk Guru, Siswa, TU
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <table class="min-w-full">
+          <thead>
+            <tr class="bg-brand-100 dark:bg-brand-900/50">
+              <th class="py-3 px-4 text-left">Jaringan</th>
+              <th class="py-3 px-4 text-left">Interface</th>
+              <th class="py-3 px-4 text-left">IP Range</th>
+              <th class="py-3 px-4 text-left">CIDR</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+            <tr>
+              <td class="py-3 px-4 font-bold text-blue-600 dark:text-blue-400">Siswa</td>
+              <td class="py-3 px-4">ether2</td>
+              <td class="py-3 px-4">192.168.10.1 - 192.168.10.62</td>
+              <td class="py-3 px-4">/26</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-green-600 dark:text-green-400">Guru</td>
+              <td class="py-3 px-4">ether3</td>
+              <td class="py-3 px-4">192.168.10.65 - 192.168.10.126</td>
+              <td class="py-3 px-4">/26</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-bold text-yellow-600 dark:text-yellow-400">Tata Usaha</td>
+              <td class="py-3 px-4">ether4</td>
+              <td class="py-3 px-4">192.168.10.129 - 192.168.10.190</td>
+              <td class="py-3 px-4">/26</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Slide 7: Reset Konfigurasi Router -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Reset Konfigurasi Router
+      </h2>
+      <p class="text-lg mb-6">
+        Penting dilakukan sebelum memulai konfigurasi dari awal:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>System > Reset Configuration</strong> di WinBox</li>
+        <li>Klik tombol <strong>Reset Selected</strong> di pojok kanan atas</li>
+        <li>Konfirmasi reset dengan klik <strong>Yes</strong></li>
+        <li>Tunggu proses selesai dan router akan restart otomatis</li>
+        <li>Tunggu sekitar 1-2 menit hingga router siap digunakan</li>
+      </ol>
+      <div class="mt-6 p-4 bg-red-900/30 rounded-lg border border-red-500">
+        <p class="text-red-300">
+          <strong>Penting:</strong> Reset konfigurasi untuk memastikan router dalam keadaan kosong sebelum memulai konfigurasi sesuai soal ujian.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 8: Ulangi Konfigurasi Dasar -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Ulangi Konfigurasi Dasar
+      </h2>
+      <p class="text-lg mb-6">
+        Setelah reset, ulangi konfigurasi dasar:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">1. DHCP Client</h3>
+          <p>Untuk interface WAN (ether1) agar dapat IP dari ISP</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">2. Firewall NAT</h3>
+          <p>Agar jaringan lokal bisa akses internet</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">3. DNS Server</h3>
+          <p>Agar bisa akses situs dengan nama domain</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">4. Tidak DHCP Server</h3>
+          <p>Belum perlu dibuat dulu (akan dibahas nanti)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Konfigurasi DHCP Client -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi DHCP Client
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > DHCP Client</strong> di WinBox</li>
+        <li>Klik tombol <strong>+</strong> untuk menambah DHCP Client baru</li>
+        <li>Pilih interface <strong>ether1</strong> (interface WAN)</li>
+        <li>Centang <strong>Use Peer DNS</strong> dan <strong>Use Peer NTP</strong></li>
+        <li>Klik <strong>OK</strong> untuk menyimpan konfigurasi</li>
+        <li>Pastikan status berubah menjadi <strong>bound</strong> dan mendapat IP dari ISP</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">Interface: ether1 | Status: bound | Address: X.X.X.X/24</p>
+      </div>
+    </div>
+
+    <!-- Slide 10: Konfigurasi Firewall NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi Firewall NAT (Masquerade)
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > Firewall > NAT</strong> di WinBox</li>
+        <li>Klik tombol <strong>+</strong> untuk menambah rule baru</li>
+        <li>Di tab <strong>General</strong>:</li>
+        <ul class="list-disc list-inside ml-6 mt-2">
+          <li><strong>Chain:</strong> srcnat</li>
+          <li><strong>Out. Interface:</strong> ether1 (interface WAN)</li>
+        </ul>
+        <li>Di tab <strong>Action</strong>:</li>
+        <ul class="list-disc list-inside ml-6 mt-2">
+          <li><strong>Action:</strong> masquerade</li>
+        </ul>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+      </ol>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Langkah ini mencakup Langkah Kerja a dan b pada soal:</strong> Konfigurasi DHCP Client dan Firewall NAT.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Setting IP Address untuk Guru -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP Address untuk Guru (ether3)
+      </h2>
+      <p class="text-lg mb-6">
+        Berdasarkan soal ujian, tentukan IP untuk interface Guru:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <p>ether3</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Address</h3>
+          <p>Menurut soal (contoh): 192.168.10.65/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Network</h3>
+          <p>192.168.10.64/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Host Tersedia</h3>
+          <p>62 host (192.168.10.65 - 192.168.10.126)</p>
+        </div>
+      </div>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">/ip address add address=192.168.10.65/26 interface=ether3</p>
+      </div>
+    </div>
+
+    <!-- Slide 12: Setting IP Address untuk Siswa -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP Address untuk Siswa (ether2)
+      </h2>
+      <p class="text-lg mb-6">
+        Berdasarkan soal ujian, tentukan IP untuk interface Siswa:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <p>ether2</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Address</h3>
+          <p>Menurut soal (contoh): 192.168.10.1/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Network</h3>
+          <p>192.168.10.0/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Host Tersedia</h3>
+          <p>62 host (192.168.10.1 - 192.168.10.62)</p>
+        </div>
+      </div>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">/ip address add address=192.168.10.1/26 interface=ether2</p>
+      </div>
+    </div>
+
+    <!-- Slide 13: Setting IP Address untuk TU -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP Address untuk Tata Usaha (ether4)
+      </h2>
+      <p class="text-lg mb-6">
+        Berdasarkan soal ujian, tentukan IP untuk interface TU:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <p>ether4</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Address</h3>
+          <p>Menurut soal (contoh): 192.168.10.129/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Network</h3>
+          <p>192.168.10.128/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Host Tersedia</h3>
+          <p>62 host (192.168.10.129 - 192.168.10.190)</p>
+        </div>
+      </div>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">/ip address add address=192.168.10.129/26 interface=ether4</p>
+      </div>
+    </div>
+
+    <!-- Slide 14: Konfigurasi via WinBox -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi IP Address via WinBox
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > Addresses</strong> di WinBox</li>
+        <li>Klik tombol <strong>+</strong> untuk menambah IP Address baru</li>
+        <li>Pilih interface yang sesuai (ether2 untuk siswa, ether3 untuk guru, ether4 untuk TU)</li>
+        <li>Masukkan alamat IP sesuai dengan yang ditentukan dalam soal</li>
+        <li>Masukkan CIDR sesuai soal (umumnya /26)</li>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+        <li>Ulangi untuk setiap interface yang memerlukan IP</li>
+      </ol>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>Langkah ini mencakup Langkah Kerja c pada soal:</strong> Setting IP Address untuk Guru, Siswa, dan TU sesuai tabel soal.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 15: Diagram Jaringan Sekolah -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Diagram Jaringan Sekolah
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="flex flex-col items-center space-y-6">
+          <div class="text-center">
+            <div class="bg-blue-500 text-white p-3 rounded-lg w-48">Internet</div>
+          </div>
+          
+          <div class="flex items-center">
+            <div class="border-t-2 border-gray-500 w-16"></div>
+            <div class="text-gray-500 mx-2">WAN</div>
+            <div class="border-t-2 border-gray-500 w-16"></div>
+          </div>
+          
+          <div class="bg-green-500 text-white p-4 rounded-lg w-64 text-center">
+            Router MikroTik<br>
+            <span class="text-sm">NAT Aktif</span>
+          </div>
+          
+          <div class="flex items-center justify-between w-64">
+            <div class="text-center">
+              <div class="border-t-2 border-gray-500 h-12 w-8"></div>
+              <div class="bg-yellow-500 text-white p-2 rounded w-24 text-sm">
+                ether2<br>
+                192.168.10.1/26<br>
+                Siswa
+              </div>
+            </div>
+            <div class="text-center">
+              <div class="border-t-2 border-gray-500 h-12 w-8"></div>
+              <div class="bg-green-500 text-white p-2 rounded w-24 text-sm">
+                ether3<br>
+                192.168.10.65/26<br>
+                Guru
+              </div>
+            </div>
+            <div class="text-center">
+              <div class="border-t-2 border-gray-500 h-12 w-8"></div>
+              <div class="bg-blue-500 text-white p-2 rounded w-24 text-sm">
+                ether4<br>
+                192.168.10.129/26<br>
+                TU
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 16: Verifikasi Konfigurasi Interface -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Verifikasi Konfigurasi Interface
+      </h2>
+      <p class="text-lg mb-6">
+        Pastikan semua interface memiliki IP yang benar:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka menu <strong>IP > Addresses</strong> di WinBox</li>
+        <li>Pastikan ada 3 IP address untuk masing-masing interface:
+          <ul class="list-disc list-inside ml-6 mt-2">
+            <li>ether2: IP sesuai soal untuk jaringan siswa</li>
+            <li>ether3: IP sesuai soal untuk jaringan guru</li>
+            <li>ether4: IP sesuai soal untuk jaringan TU</li>
+          </ul>
+        </li>
+        <li>Pastikan CIDR sesuai dengan subnet yang ditentukan di soal</li>
+        <li>Pastikan IP gateway jaringan lokal sesuai</li>
+        <li>Cek juga interface WAN (ether1) mendapat IP dari ISP</li>
+      </ol>
+    </div>
+
+    <!-- Slide 17: Perintah Terminal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Perintah Terminal untuk Semua IP
+      </h2>
+      <p class="text-lg mb-6">
+        Konfigurasi semua IP Address via terminal dalam satu perintah:
+      </p>
+      <pre class="bg-slate-900 text-green-400 p-4 rounded-lg text-sm">
+# Setting IP untuk Siswa (ether2)
+/ip address add address=192.168.10.1/26 interface=ether2
+# Setting IP untuk Guru (ether3) 
+/ip address add address=192.168.10.65/26 interface=ether3
+# Setting IP untuk TU (ether4)
+/ip address add address=192.168.10.129/26 interface=ether4
+      </pre>
+    </div>
+
+    <!-- Slide 18: Troubleshooting IP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting IP</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Tidak Bisa Diakses</h3>
+          <p>Periksa subnet mask dan gateway</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">CIDR Salah</h3>
+          <p>Hitung ulang subnet dan jumlah host</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface Tidak Aktif</h3>
+          <p>Cek kabel dan status interface</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Konflik IP</h3>
+          <p>Pastikan tidak ada IP ganda dalam subnet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 19: Praktikum Simulasi Soal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Simulasi Konfigurasi Soal
+      </h2>
+      <p class="text-lg mb-6">
+        Simulasikan konfigurasi sesuai contoh soal ujian:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Reset konfigurasi router</li>
+        <li>Konfigurasi DHCP Client untuk ether1</li>
+        <li>Buat rule NAT (Masquerade) untuk internet sharing</li>
+        <li>Setting IP untuk ether2 (Siswa): sesuai soal</li>
+        <li>Setting IP untuk ether3 (Guru): sesuai soal</li>
+        <li>Setting IP untuk ether4 (TU): sesuai soal</li>
+        <li>Verifikasi semua IP terdaftar dengan benar</li>
+      </ol>
+      <div class="mt-6 p-4 bg-yellow-900/30 rounded-lg border border-yellow-500">
+        <p class="text-yellow-300">
+          <strong>Penting:</strong> Setiap soal ujian mungkin memiliki IP yang berbeda-beda tergantung nomor absen, sesuaikan dengan data soal!
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 20: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>Segmentasi jaringan memisahkan akses antar kelompok (Siswa, Guru, TU)</li>
+        <li>Gunakan interface berbeda untuk setiap jaringan: ether2 (Siswa), ether3 (Guru), ether4 (TU)</li>
+        <li>Gunakan CIDR /26 untuk membagi jaringan menjadi subnet yang lebih kecil</li>
+        <li>Reset konfigurasi sebelum mulai untuk memastikan keadaan awal kosong</li>
+        <li>Ulangi konfigurasi dasar: DHCP Client dan Firewall NAT</li>
+        <li>Setting IP address untuk setiap interface sesuai dengan soal ujian</li>
+      </ul>
+    </div>
+
+    <!-- Slide 21: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menghubungkan Router ke Internet (DHCP Client)</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Menghubungkan Router ke Internet (DHCP Client)
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 4: WAN & LAN pada Router
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Konsep WAN (Wide Area Network) dan LAN (Local Area Network) pada router</li>
+        <li>Cara mendapatkan IP Address secara otomatis menggunakan DHCP Client</li>
+        <li>Menghubungkan router ke sumber internet</li>
+        <li>Praktikum: Konfigurasi DHCP Client di MikroTik</li>
+        <li>Verifikasi koneksi internet di MikroTik</li>
+        <li>Mengatasi masalah umum koneksi internet</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Konsep WAN vs LAN -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">WAN vs LAN pada Router</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        Router memiliki dua sisi jaringan: WAN (untuk internet) dan LAN (untuk lokal).
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">WAN (Wide Area Network)</h3>
+          <ul class="space-y-2">
+            <li>Sisi luar router - menghadap internet</li>
+            <li>Mendapat IP dari ISP (umumnya via DHCP)</li>
+            <li>Interface WAN biasanya ether1 atau eth0</li>
+            <li>Memerlukan koneksi dari ISP</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">LAN (Local Area Network)</h3>
+          <ul class="space-y-2">
+            <li>Sisi dalam router - menghadap perangkat lokal</li>
+            <li>IP ditentukan sendiri (umumnya statis)</li>
+            <li>Interface LAN biasanya ether2-5 atau eth1-3</li>
+            <li>Menyediakan IP untuk perangkat lokal</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Diagram WAN vs LAN -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Diagram WAN & LAN
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="flex flex-col items-center space-y-6">
+          <div class="text-center">
+            <div class="bg-blue-500 text-white p-3 rounded-lg w-48">Internet (ISP)</div>
+          </div>
+          <div class="flex items-center">
+            <div class="border-t-2 border-gray-500 w-12"></div>
+            <div class="text-gray-500 mx-2">WAN</div>
+            <div class="border-t-2 border-gray-500 w-12"></div>
+          </div>
+          <div class="bg-green-500 text-white p-4 rounded-lg w-48 text-center">Router MikroTik</div>
+          <div class="flex items-center">
+            <div class="border-t-2 border-gray-500 w-12"></div>
+            <div class="text-gray-500 mx-2">LAN</div>
+            <div class="border-t-2 border-gray-500 w-12"></div>
+          </div>
+          <div class="text-center">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-yellow-500 text-white p-2 rounded w-24">Laptop</div>
+              <div class="bg-yellow-500 text-white p-2 rounded w-24">PC</div>
+              <div class="bg-yellow-500 text-white p-2 rounded w-24">Printer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Apa itu DHCP Client? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Apa itu DHCP Client?</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        DHCP Client adalah layanan yang membuat router meminta IP Address secara otomatis dari server DHCP (biasanya dari ISP).
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Dynamic IP</h3>
+          <p>IP berubah-ubah setiap koneksi</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Otomatis</h3>
+          <p>Tidak perlu setting manual</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Umum</h3>
+          <p>Metode paling umum di ISP</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: DHCP Client vs DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        DHCP Client vs DHCP Server
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">DHCP Client</h3>
+          <ul class="space-y-3">
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">C</span>
+              <span>Meminta IP dari server</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">C</span>
+              <span>Diaktifkan pada interface WAN</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">C</span>
+              <span>Router yang terima IP dari ISP</span>
+            </li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">DHCP Server</h3>
+          <ul class="space-y-3">
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">S</span>
+              <span>Memberikan IP ke client</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">S</span>
+              <span>Diaktifkan pada interface LAN</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">S</span>
+              <span>Pada pertemuan berikutnya</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Konfigurasi DHCP Client di MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi DHCP Client di MikroTik
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > DHCP Client</strong> di WinBox</li>
+        <li>Klik tombol <strong>+</strong> untuk menambah DHCP Client baru</li>
+        <li>Pilih interface yang akan digunakan untuk koneksi ke internet (umumnya: <strong>ether1</strong>)</li>
+        <li>Centang <strong>Use Peer DNS</strong> jika ingin menggunakan DNS dari ISP</li>
+        <li>Centang <strong>Use Peer NTP</strong> jika ingin sinkronisasi waktu dari ISP</li>
+        <li>Klik <strong>OK</strong> untuk menyimpan konfigurasi</li>
+      </ol>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>Catatan:</strong> Interface WAN (misalnya ether1) harus terhubung ke sumber internet (modem/switch dari ISP) sebelum mengaktifkan DHCP Client.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 8: Langkah-langkah Praktikum -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Konfigurasi DHCP Client
+      </h2>
+      <p class="text-lg mb-6">
+        Langkah-langkah untuk menghubungkan router ke internet:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">1. Koneksi Fisik</h3>
+          <p>Hubungkan kabel dari modem ISP ke port ether1 router</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">2. Konfigurasi DHCP</h3>
+          <p>Setting DHCP Client untuk interface ether1</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">3. Verifikasi</h3>
+          <p>Cek apakah router mendapat IP dari ISP</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">4. Testing</h3>
+          <p>Ping ke alamat eksternal seperti 8.8.8.8</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Melihat Status DHCP Client -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Melihat Status DHCP Client
+      </h2>
+      <p class="text-lg mb-6">
+        Setelah konfigurasi, periksa status koneksi di MikroTik:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Kembali ke menu <strong>IP > DHCP Client</strong></li>
+        <li>Perhatikan kolom <strong>Status</strong> seharusnya menunjukkan <strong>bound</strong></li>
+        <li>Kolom <strong>Address</strong> menunjukkan IP yang diterima dari ISP</li>
+        <li>Kolom <strong>Gateway</strong> menunjukkan gateway dari ISP</li>
+        <li>Kolom <strong>DNS Server</strong> menunjukkan DNS dari ISP</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">Status: bound | Address: 104.25.30.123/24 | Gateway: 104.25.30.1</p>
+      </div>
+    </div>
+
+    <!-- Slide 10: Perintah Terminal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Alternatif: Perintah Terminal
+      </h2>
+      <p class="text-lg mb-6">
+        Selain GUI (WinBox), konfigurasi juga bisa dilakukan via terminal:
+      </p>
+      <pre class="bg-slate-900 text-green-400 p-4 rounded-lg text-sm">
+/interface ethernet set [ find default-name=ether1 ] name=wan
+/ip dhcp-client add interface=wan disabled=no
+      </pre>
+      <div class="mt-4 p-4 bg-gray-900/50 rounded-lg">
+        <p class="font-mono text-sm">
+          /interface ethernet set [ find default-name=ether1 ] name=wan<br>
+          /ip dhcp-client add interface=wan disabled=no
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Verifikasi Koneksi Internet -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Verifikasi Koneksi Internet
+      </h2>
+      <p class="text-lg mb-6">
+        Setelah DHCP client aktif, verifikasi koneksi internet di MikroTik:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka terminal di WinBox atau konsole MikroTik</li>
+        <li>Ketik perintah: <code>ping 8.8.8.8</code></li>
+        <li>Jika berhasil, akan muncul respon dari server Google DNS</li>
+        <li>Uji juga dengan perintah: <code>ping google.com</code></li>
+      </ol>
+      <pre class="bg-slate-900 text-green-400 p-3 rounded mt-4 text-sm">
+  SEQ HOST          SIZE TTL TIME  STATUS
+    0 8.8.8.8       56  56 12ms  echo reply
+    1 8.8.8.8       56  56 11ms  echo reply
+    2 8.8.8.8       56  56 10ms  echo reply
+  3 packets transmitted, 3 packets received, 0% packet loss
+        </pre>
+    </div>
+
+    <!-- Slide 12: Informasi yang Didapat dari DHCP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Informasi dari DHCP Server
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Alamat IP</h3>
+          <p>IP yang diberikan untuk interface WAN</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Subnet Mask</h3>
+          <p>Membatasi scope jaringan</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Gateway</h3>
+          <p>Gerbang untuk menuju internet</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">DNS Server</h3>
+          <p>Menerjemahkan nama domain</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Troubleshooting DHCP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting DHCP</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Status: Waiting</h3>
+          <p>Cek kabel dan sumber DHCP (ISP)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Status: Banned</h3>
+          <p>Server DHCP mengabaikan permintaan router</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak Bisa Ping</h3>
+          <p>Periksa gateway dan setting DNS</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Konflik</h3>
+          <p>Matikan DHCP, gunakan IP statis sementara</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 14: Alternatif: IP Statis WAN -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Alternatif: IP Statis WAN
+      </h2>
+      <p class="text-lg mb-6">
+        Jika ISP memberikan IP statis, konfigurasi dilakukan secara manual:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Alamat IP</h3>
+          <p>Contoh: 123.45.67.89/29</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Default Gateway</h3>
+          <p>Contoh: 123.45.67.88</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS Server 1</h3>
+          <p>Contoh: 8.8.8.8</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS Server 2</h3>
+          <p>Contoh: 8.8.4.4</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-yellow-900/30 rounded-lg border border-yellow-500">
+        <p class="text-yellow-300">
+          <strong>Catatan:</strong> IP statis biasanya digunakan untuk layanan bisnis dengan biaya tambahan.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 15: Praktikum - Testing Koneksi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Testing Koneksi Internet
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Pastikan DHCP Client aktif dan statusnya "bound"</li>
+        <li>Buka terminal di WinBox</li>
+        <li>Lakukan ping ke alamat eksternal:
+          <ul class="list-disc list-inside ml-6 mt-2">
+            <li><code>ping 8.8.8.8</code> (Google DNS)</li>
+            <li><code>ping 8.8.4.4</code> (Google DNS alternatif)</li>
+            <li><code>ping google.com</code> (mengujikan juga DNS)</li>
+          </ul>
+        </li>
+        <li>Jika semua ping berhasil, koneksi internet router siap</li>
+      </ol>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Ini adalah langkah penting:</strong> Router harus terhubung ke internet sebelum bisa membagikan internet ke perangkat lokal (mencakup Langkah Kerja a pada soal).
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 16: Monitoring Koneksi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Monitoring Koneksi Internet
+      </h2>
+      <p class="text-lg mb-6">
+        Fitur untuk memantau status koneksi internet:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tools > Torch</h3>
+          <p>Memantau lalu lintas jaringan secara real-time</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">System > Resources</h3>
+          <p>Memantau penggunaan CPU, memory, dan interface</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interfaces</h3>
+          <p>Memantau status dan statistik interface</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP > Services</h3>
+          <p>Memantau layanan jaringan yang aktif</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 17: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>Router memiliki interface WAN (menghadap internet) dan LAN (menghadap lokal)</li>
+        <li>DHCP Client membuat router meminta IP otomatis dari ISP</li>
+        <li>Konfigurasi DHCP Client dilakukan di IP > DHCP Client</li>
+        <li>Interface WAN harus terhubung ke sumber internet sebelum DHCP diaktifkan</li>
+        <li>Verifikasi koneksi dengan perintah ping dari terminal MikroTik</li>
+        <li>Koneksi internet router harus berhasil sebelum bisa membagikan ke klien</li>
+      </ul>
+    </div>
+
+    <!-- Slide 18: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

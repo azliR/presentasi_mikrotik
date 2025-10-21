@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi Ujian & Pengujian Menyeluruh</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Simulasi Ujian & Pengujian Menyeluruh
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 9: Simulasi Lengkap & Pengujian
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Review semua langkah konfigurasi</li>
+        <li>Simulasi ujian: konfigurasi dari awal</li>
+        <li>Metode pengujian menggunakan Command Prompt</li>
+        <li>Cara mengisi Lembar Kerja (IP Address, dll)</li>
+        <li>Pengujian menyeluruh: semua poin soal</li>
+        <li>Simulasi soal dengan berbagai skenario</li>
+        <li>Pengujian lintas jaringan dan internet</li>
+        <li>Verifikasi semua konfigurasi</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Review Semua Langkah Konfigurasi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">Review Semua Langkah Konfigurasi</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah a: DHCP Client</h3>
+          <p>Agar router bisa akses internet (ether1)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah b: Firewall NAT</h3>
+          <p>Agar jaringan lokal bisa akses internet</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah c: IP Address</h3>
+          <p>Setting IP untuk Guru, Siswa, TU</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah d: DHCP Server</h3>
+          <p>Untuk Guru & Siswa</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah e: IP Statis</h3>
+          <p>Untuk TU</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Langkah f: Pengujian</h3>
+          <p>Semua poin diuji</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Simulasi Ujian - Urutan Konfigurasi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Simulasi Ujian: Urutan Konfigurasi
+      </h2>
+      <p class="text-lg mb-6">
+        Urutan penting untuk konfigurasi sesuai soal ujian:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li><strong>Reset konfigurasi</strong> untuk mulai dari awal</li>
+        <li><strong>Langkah a:</strong> Konfigurasi DHCP Client di interface WAN (ether1)</li>
+        <li><strong>Langkah b:</strong> Buat rule Firewall NAT (Masquerade)</li>
+        <li><strong>Langkah c:</strong> Set IP Address di semua interface LAN (ether2, ether3, ether4)</li>
+        <li><strong>Langkah d:</strong> Buat DHCP Server untuk Guru dan Siswa</li>
+        <li><strong>Langkah e:</strong> Set IP Statis pada klien TU</li>
+        <li><strong>Langkah f:</strong> Lakukan pengujian menyeluruh</li>
+      </ol>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Urutan penting:</strong> Jika salah satu langkah tidak benar, semua langkah berikutnya akan terpengaruh.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 5: Reset Konfigurasi Sebelum Ujian -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Reset Konfigurasi Sebelum Mulai
+      </h2>
+      <p class="text-lg mb-6">
+        Penting untuk memastikan router dalam keadaan default sebelum ujian:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>System > Reset Configuration</strong> di WinBox</li>
+        <li>Klik tombol <strong>Reset Selected</strong> di pojok kanan atas</li>
+        <li>Konfirmasi reset dengan klik <strong>Yes</strong></li>
+        <li>Tunggu proses selesai dan router akan restart otomatis</li>
+        <li>Tunggu sekitar 1-2 menit hingga router siap digunakan</li>
+        <li>Verifikasi bahwa router dalam keadaan default tanpa konfigurasi tambahan</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p><strong>Tujuan:</strong> Memastikan tidak ada konfigurasi terdahulu yang mengganggu</p>
+      </div>
+    </div>
+
+    <!-- Slide 6: Simulasi Soal Ujian -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Simulasi Soal Ujian - Contoh
+      </h2>
+      <p class="text-lg mb-6">
+        Diberikan IP berdasarkan nomor absen siswa (contoh untuk absen nomor 1):
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Siswa (ether2)</h3>
+          <p>IP Router: 192.168.10.1/26</p>
+          <p>Range Klien: 192.168.10.2 - 192.168.10.62</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Guru (ether3)</h3>
+          <p>IP Router: 192.168.10.65/26</p>
+          <p>Range Klien: 192.168.10.66 - 192.168.10.126</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg md:col-span-2">
+          <h3 class="font-bold text-lg mb-2">TU (ether4)</h3>
+          <p>IP Router: 192.168.10.129/26</p>
+          <p>IP Klien TU: 192.168.10.130/26 (statis)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Pengujian Menggunakan Command Prompt -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Pengujian Menggunakan Command Prompt
+      </h2>
+      <p class="text-lg mb-6">
+        Perintah-perintah penting untuk pengujian:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Melihat IP</h3>
+          <p><code>ipconfig</code> atau <code>ipconfig /all</code></p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Menguji koneksi</h3>
+          <p><code>ping [IP_Tujuan]</code></p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Menguji DNS</h3>
+          <p><code>nslookup google.com</code></p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Melepaskan IP</h3>
+          <p><code>ipconfig /release</code></p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Mendapatkan IP baru</h3>
+          <p><code>ipconfig /renew</code></p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Melihat rute</h3>
+          <p><code>tracert google.com</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Pengujian Menyeluruh - Poin Soal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Pengujian Menyeluruh (Semua Poin Soal)
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <ol class="list-decimal list-inside space-y-4">
+          <li><strong>Langkah a:</strong> Router mendapat IP dari ISP (cek DHCP Client)</li>
+          <li><strong>Langkah b:</strong> NAT aktif dan klien bisa internet (cek Masquerade rule)</li>
+          <li><strong>Langkah c:</strong> Semua interface memiliki IP yang benar</li>
+          <li><strong>Langkah d:</strong> DHCP Server aktif untuk Guru & Siswa</li>
+          <li><strong>Langkah e:</strong> Klien TU menggunakan IP Statis sesuai soal</li>
+          <li><strong>Langkah f:</strong> Semua pengujian berikut berhasil:</li>
+          <ul class="list-disc list-inside ml-6 mt-2 space-y-2">
+            <li>PC Siswa ping ke Gateway-nya</li>
+            <li>PC Guru ping ke Gateway-nya</li>
+            <li>PC TU ping ke Gateway-nya</li>
+            <li>PC Siswa ping ke PC Guru</li>
+            <li>PC TU ping ke PC Siswa</li>
+            <li>Semua PC ping ke google.com</li>
+          </ul>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Slide 9: Pengujian Lengkap -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Pengujian Lengkap - Hasil yang Diharapkan
+      </h2>
+      <p class="text-lg mb-6">
+        Hasil pengujian dari Command Prompt di setiap klien:
+      </p>
+      <pre class="bg-slate-900 text-green-400 p-4 rounded-lg text-sm">
+# PC Siswa - Ping ke Gateway Siswa
+C:\> ping 192.168.10.1
+Reply from 192.168.10.1: bytes=32 time=1ms TTL=64
+
+# PC Siswa - Ping ke Gateway Guru  
+C:\> ping 192.168.10.65
+Reply from 192.168.10.65: bytes=32 time=2ms TTL=63
+
+# PC Siswa - Ping ke Internet
+C:\> ping google.com
+Reply from 142.250.185.14: bytes=32 time=25ms TTL=54
+      </pre>
+    </div>
+
+    <!-- Slide 10: Isi Lembar Kerja -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Cara Mengisi Lembar Kerja
+      </h2>
+      <p class="text-lg mb-6">
+        Informasi penting yang biasanya perlu dicantumkan:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Daftar Peralatan</h3>
+          <ul class="list-disc list-inside">
+            <li>Router MikroTik</li>
+            <li>PC/Laptop untuk konfigurasi</li>
+            <li>Kabel UTP</li>
+            <li>Switch (jika ada)</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Address</h3>
+          <ul class="list-disc list-inside">
+            <li>Gateway Siswa: 192.168.10.1</li>
+            <li>Gateway Guru: 192.168.10.65</li>
+            <li>Gateway TU: 192.168.10.129</li>
+            <li>IP PC TU: 192.168.10.130</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <ul class="list-disc list-inside">
+            <li>ether1: WAN (internet)</li>
+            <li>ether2: LAN Siswa</li>
+            <li>ether3: LAN Guru</li>
+            <li>ether4: LAN TU</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Subnet</h3>
+          <ul class="list-disc list-inside">
+            <li>Siswa: /26 (255.255.255.192)</li>
+            <li>Guru: /26 (255.255.255.192)</li>
+            <li>TU: /26 (255.255.255.192)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 11: Simulasi Ujian Praktik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Simulasi Ujian Praktik
+      </h2>
+      <p class="text-lg mb-6">
+        Latihan konfigurasi secara menyeluruh seperti saat ujian:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Reset router ke default</li>
+        <li>Guru memberikan set IP spesifik berdasarkan nomor absen</li>
+        <li>Siswa melakukan semua konfigurasi dari awal:
+          <ul class="list-disc list-inside ml-6 mt-2">
+            <li>Konfigurasi DHCP Client</li>
+            <li>Buat rule NAT</li>
+            <li>Setting IP Address untuk semua interface</li>
+            <li>Buat DHCP Server untuk Guru & Siswa</li>
+            <li>Setting IP Statis untuk TU</li>
+          </ul>
+        </li>
+        <li>Lakukan pengujian menyeluruh</li>
+        <li>Catat hasil dan dokumentasi</li>
+      </ol>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>Penting:</strong> Waktu merupakan faktor penting dalam ujian, latihlah keterampilan konfigurasi dengan cepat dan akurat.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 12: Pengujian Lintas Jaringan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Pengujian Lintas Jaringan
+      </h2>
+      <p class="text-lg mb-6">
+        Pastikan komunikasi antar jaringan berjalan dengan baik:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Siswa → Guru</h3>
+          <p>Ping gateway guru dari PC siswa</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Guru → Siswa</h3>
+          <p>Ping gateway siswa dari PC guru</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">TU → Lainnya</h3>
+          <p>Ping semua gateway dari PC TU</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Siswa → TU</h3>
+          <p>Ping gateway TU dari PC siswa</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Guru → TU</h3>
+          <p>Ping gateway TU dari PC guru</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Semua → Internet</h3>
+          <p>Ping google.com dari semua PC</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Troubleshooting Umum -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting Umum</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak Bisa Internet</h3>
+          <p>Cek DHCP Client WAN dan rule NAT</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Salah</h3>
+          <p>Cek kesesuaian dengan soal ujian</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Konflik IP</h3>
+          <p>Cek subnet dan gateway</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Tidak Berfungsi</h3>
+          <p>Cek IP Pool, Network, dan Server</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Salah Interface</h3>
+          <p>Cek ether2=Siswa, ether3=Guru, ether4=TU</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Salah CIDR</h3>
+          <p>Cek perhitungan subnet kembali</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 14: Checklist Ujian -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Checklist Sebelum Ujian
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <ul class="space-y-3">
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Pahami soal dengan seksama sebelum mulai</span>
+          </li>
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Urutkan langkah konfigurasi: reset → dhcp client → nat → ip address → dhcp server → ip statis</span>
+          </li>
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Gunakan interface yang benar: ether2=Siswa, ether3=Guru, ether4=TU</span>
+          </li>
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Hitung subnet dengan benar (umumnya /26)</span>
+          </li>
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Jangan lupa membuat DHCP Server untuk Siswa & Guru</span>
+          </li>
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Test semua pengujian: ping gateway, cross, internet</span>
+          </li>
+          <li class="flex items-start">
+            <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-lg mr-3 flex-shrink-0">✓</span>
+            <span>Catat informasi penting di lembar kerja</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 15: Praktik Simulasi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktik Simulasi - Kasus Baru
+      </h2>
+      <p class="text-lg mb-6">
+        Cobalah dengan IP yang berbeda (misalnya untuk absen nomor 5):
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Subnet Siswa</h3>
+          <p>Network: 192.168.20.0/26</p>
+          <p>Gateway: 192.168.20.1</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Subnet Guru</h3>
+          <p>Network: 192.168.20.64/26</p>
+          <p>Gateway: 192.168.20.65</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Subnet TU</h3>
+          <p>Network: 192.168.20.128/26</p>
+          <p>Gateway: 192.168.20.129</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Klien TU</h3>
+          <p>192.168.20.130 (statis)</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-yellow-900/30 rounded-lg border border-yellow-500">
+        <p class="text-yellow-300">
+          <strong>Latih terus:</strong> Setiap soal mungkin menggunakan IP yang berbeda, latih kemampuan adaptasi dengan berbagai skenario.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 16: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>Simulasi ujian membantu mempersiapkan kondisi nyata saat ujian</li>
+        <li>Semua langkah dari a sampai f harus dilakukan dengan urutan yang benar</li>
+        <li>Pengujian menyeluruh harus mencakup semua poin dalam soal</li>
+        <li>Gunakan Command Prompt untuk pengujian dan verifikasi konfigurasi</li>
+        <li>Catat informasi penting di lembar kerja</li>
+        <li>Latih troubleshooting untuk mengatasi masalah yang mungkin terjadi</li>
+      </ul>
+    </div>
+
+    <!-- Slide 17: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

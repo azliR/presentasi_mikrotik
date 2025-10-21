@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Membagikan Internet ke Klien (Firewall NAT)</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Membagikan Internet ke Klien (Firewall NAT)
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 5: Network Address Translation
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Konsep NAT (Network Address Translation)</li>
+        <li>Analogi NAT: Resepsionis yang mewakili banyak orang</li>
+        <li>Jenis NAT yang paling umum: Masquerade</li>
+        <li>Implementasi NAT di MikroTik (Firewall NAT)</li>
+        <li>Praktikum: Konfigurasi Masquerade</li>
+        <li>Pengaturan DNS di MikroTik</li>
+        <li>Testing koneksi dari klien ke internet</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Apa itu NAT? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Apa itu NAT (Network Address Translation)?</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        NAT adalah teknologi jaringan yang mengubah alamat IP dari paket data saat melewati router.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Menghemat IP Public</h3>
+          <p>Memungkinkan banyak perangkat menggunakan 1 IP Public</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Keamanan</h3>
+          <p>Menyembunyikan struktur jaringan internal</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Konektivitas</h3>
+          <p>Memungkinkan perangkat lokal mengakses internet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Analogi NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Analogi NAT
+      </h2>
+      <div class="theme-panel-soft p-8 rounded-lg backdrop-blur-sm">
+        <div class="flex flex-col items-center">
+          <div class="text-center mb-6">
+            <p class="text-xl font-bold">Sebagai Resepsionis Kantor</p>
+          </div>
+          
+          <div class="flex flex-col items-center space-y-4">
+            <div class="text-center">
+              <div class="bg-blue-500 text-white p-3 rounded-lg w-64">Internet (Luar Kantor)</div>
+            </div>
+            
+            <div class="flex items-center">
+              <div class="border-t-2 border-gray-500 w-16"></div>
+              <div class="text-gray-500 mx-2">Gateway</div>
+              <div class="border-t-2 border-gray-500 w-16"></div>
+            </div>
+            
+            <div class="bg-green-500 text-white p-4 rounded-lg w-64 text-center">Router (Resepsionis)</div>
+            
+            <div class="flex items-center">
+              <div class="border-t-2 border-gray-500 w-16"></div>
+              <div class="text-gray-500 mx-2">LAN</div>
+              <div class="border-t-2 border-gray-500 w-16"></div>
+            </div>
+            
+            <div class="text-center">
+              <div class="grid grid-cols-3 gap-4">
+                <div class="bg-yellow-500 text-white p-2 rounded w-24">192.168.1.2</div>
+                <div class="bg-yellow-500 text-white p-2 rounded w-24">192.168.1.3</div>
+                <div class="bg-yellow-500 text-white p-2 rounded w-24">192.168.1.4</div>
+              </div>
+              <p class="mt-2">Jika kirim pesan ke luar, semua pakai nama kantor</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Jenis-jenis NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Jenis-jenis NAT
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2 text-center">Static NAT</h3>
+          <p class="text-center">Satu-ke-satu, alamat tetap</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2 text-center">Dynamic NAT</h3>
+          <p class="text-center">Dari pool, alamat berubah</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2 text-center text-green-500">Masquerade</h3>
+          <p class="text-center">Jenis Dynamic NAT khusus, paling umum digunakan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Masquerade NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Masquerade NAT
+      </h2>
+      <p class="text-xl mb-8">
+        Jenis NAT yang paling umum digunakan untuk membagikan internet ke jaringan lokal.
+      </p>
+      <div class="theme-panel p-6 rounded-lg">
+        <h3 class="font-bold text-lg mb-4">Bagaimana Masquerade Bekerja:</h3>
+        <ol class="list-decimal list-inside space-y-3">
+          <li>Perangkat lokal (192.168.1.10) ingin mengakses internet</li>
+          <li>Router mengganti alamat "dari" menjadi IP WAN sendiri</li>
+          <li>Router mencatat mapping antara IP lokal dan koneksi</li>
+          <li>Respons dari internet dikembalikan ke perangkat lokal</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Slide 7: Flow Diagram NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Proses NAT (Masquerade)
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="bg-blue-100 dark:bg-blue-900/50 p-3 rounded">192.168.1.10</div>
+            <div class="text-gray-500">→</div>
+            <div class="bg-green-100 dark:bg-green-900/50 p-3 rounded">Router</div>
+            <div class="text-gray-500">→</div>
+            <div class="bg-yellow-100 dark:bg-yellow-900/50 p-3 rounded">Internet</div>
+          </div>
+          <div class="text-center text-sm text-gray-600 dark:text-gray-400">
+            Request: Dari 192.168.1.10 → Diubah ke IP WAN (203.0.113.10)
+          </div>
+          
+          <div class="flex items-center justify-between mt-6">
+            <div class="bg-yellow-100 dark:bg-yellow-900/50 p-3 rounded">Internet</div>
+            <div class="text-gray-500">←</div>
+            <div class="bg-green-100 dark:bg-green-900/50 p-3 rounded">Router</div>
+            <div class="text-gray-500">←</div>
+            <div class="bg-blue-100 dark:bg-blue-900/50 p-3 rounded">192.168.1.10</div>
+          </div>
+          <div class="text-center text-sm text-gray-600 dark:text-gray-400">
+            Response: Dikembalikan ke 192.168.1.10
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Konfigurasi NAT di MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi NAT di MikroTik
+      </h2>
+      <p class="text-lg mb-6">
+        Dilakukan di menu Firewall > NAT:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > Firewall > NAT</strong> di WinBox</li>
+        <li>Klik tombol <strong>+</strong> untuk menambah rule baru</li>
+        <li>Di tab <strong>General</strong>:</li>
+        <ul class="list-disc list-inside ml-6 mt-2">
+          <li><strong>Chain:</strong> srcnat (untuk membagikan internet)</li>
+          <li><strong>Out. Interface:</strong> interface WAN (contoh: ether1)</li>
+        </ul>
+        <li>Di tab <strong>Action</strong>:</li>
+        <ul class="list-disc list-inside ml-6 mt-2">
+          <li><strong>Action:</strong> masquerade</li>
+        </ul>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+      </ol>
+    </div>
+
+    <!-- Slide 9: Penjelasan Chain srcnat -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Chain srcnat
+      </h2>
+      <p class="text-xl mb-8">
+        Chain srcnat (source network address translation) digunakan untuk membagikan internet.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">srcnat</h3>
+          <p>Mengubah IP sumber paket yang keluar dari LAN ke internet</p>
+          <p class="mt-4">Digunakan untuk membagikan internet (outgoing traffic)</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">dstnat</h3>
+          <p>Mengubah IP tujuan paket yang masuk ke LAN dari internet</p>
+          <p class="mt-4">Digunakan untuk port forwarding (incoming traffic)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 10: Praktikum - Konfigurasi Masquerade -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Konfigurasi Masquerade
+      </h2>
+      <p class="text-lg mb-6">
+        Langkah-langkah membuat rule NAT untuk membagikan internet:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">1. Menuju Firewall</h3>
+          <p>IP > Firewall > NAT</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">2. Tambah Rule Baru</h3>
+          <p>Klik + untuk menambah</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">3. Setting General</h3>
+          <p>Chain=srcnat, Out. Interface=ether1</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">4. Setting Action</h3>
+          <p>Action=masquerade</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Langkah ini mencakup Langkah Kerja b pada soal:</strong> Membuat firewall NAT untuk membagikan internet ke jaringan lokal.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Konfigurasi DNS -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi DNS di MikroTik
+      </h2>
+      <p class="text-lg mb-6">
+        Agar klien bisa mengakses situs dengan nama domain:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > DNS</strong> di WinBox</li>
+        <li>Di tab <strong>General</strong>, centang kotak <strong>Allow Remote Requests</strong></li>
+        <li>Ini membuat router bisa bertindak sebagai DNS server untuk klien</li>
+        <li>DNS dari ISP (diperoleh via DHCP) akan digunakan untuk menerjemahkan nama domain</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p><strong>Allow Remote Requests</strong> memungkinkan perangkat lokal menggunakan router sebagai DNS server.</p>
+      </div>
+    </div>
+
+    <!-- Slide 12: Testing Koneksi dari Klien -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Testing Koneksi dari Klien
+      </h2>
+      <p class="text-lg mb-6">
+        Setelah NAT dan DNS dikonfigurasi, lakukan testing dari perangkat klien:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Sambungkan laptop ke interface LAN router (ether2, ether3, dll)</li>
+        <li>Atur IP laptop ke mode otomatis (DHCP) atau beri IP statis dalam subnet LAN</li>
+        <li>Buka Command Prompt dan lakukan ping ke alamat eksternal:
+          <ul class="list-disc list-inside ml-6 mt-2">
+            <li><code>ping 8.8.8.8</code></li>
+            <li><code>ping google.com</code></li>
+          </ul>
+        </li>
+        <li>Jika berhasil, coba akses situs web dari browser</li>
+      </ol>
+    </div>
+
+    <!-- Slide 13: Diagram Lengkap -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Diagram Lengkap NAT
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="flex flex-col items-center space-y-4">
+          <div class="text-center">
+            <div class="bg-blue-500 text-white p-3 rounded-lg w-48">Internet</div>
+          </div>
+          <div class="text-center text-sm text-gray-600">IP Public: 203.0.113.10</div>
+          
+          <div class="flex items-center">
+            <div class="border-t-2 border-gray-500 w-16"></div>
+            <div class="text-gray-500 mx-2">WAN</div>
+            <div class="border-t-2 border-gray-500 w-16"></div>
+          </div>
+          
+          <div class="bg-green-500 text-white p-4 rounded-lg w-64 text-center">
+            Router MikroTik<br>
+            <span class="text-sm">NAT/Masquerade Aktif</span><br>
+            <span class="text-sm">DNS Server: 8.8.8.8</span>
+          </div>
+          
+          <div class="flex items-center">
+            <div class="border-t-2 border-gray-500 w-16"></div>
+            <div class="text-gray-500 mx-2">LAN</div>
+            <div class="border-t-2 border-gray-500 w-16"></div>
+          </div>
+          
+          <div class="text-center">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-yellow-500 text-white p-2 rounded w-32">
+                192.168.1.10<br>
+                Laptop A
+              </div>
+              <div class="bg-yellow-500 text-white p-2 rounded w-32">
+                192.168.1.11<br>
+                Laptop B
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 14: Troubleshooting NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting NAT</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak Bisa Internet</h3>
+          <p>Periksa rule NAT dan DHCP Client WAN</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS Tidak Bekerja</h3>
+          <p>Cek setting "Allow Remote Requests" di DNS</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Rule NAT Tidak Terdaftar</h3>
+          <p>Pastikan Chain dan Action benar</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface Salah</h3>
+          <p>Pastikan Out. Interface adalah interface WAN</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 15: Verifikasi Rule NAT -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Verifikasi Rule NAT
+      </h2>
+      <p class="text-lg mb-6">
+        Pastikan rule NAT terdaftar dan aktif:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka kembali menu <strong>IP > Firewall > NAT</strong></li>
+        <li>Cari rule dengan Chain <strong>srcnat</strong></li>
+        <li>Perhatikan kolom <strong>Out. Interface</strong> harus interface WAN</li>
+        <li>Perhatikan kolom <strong>Action</strong> harus <strong>masquerade</strong></li>
+        <li>Perhatikan kolom <strong>Bytes</strong> dan <strong>Packets</strong> akan bertambah saat NAT aktif</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">Bytes: 1.2MB | Packets: 4225 | Chain: srcnat | Action: masquerade</p>
+      </div>
+    </div>
+
+    <!-- Slide 16: Perintah Terminal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Alternatif: Perintah Terminal
+      </h2>
+      <p class="text-lg mb-6">
+        Konfigurasi NAT juga bisa dilakukan via terminal:
+      </p>
+      <pre class="bg-slate-900 text-green-400 p-4 rounded-lg text-sm">
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade
+/ip dns set allow-remote-requests=yes
+      </pre>
+      <div class="mt-4 p-4 bg-gray-900/50 rounded-lg">
+        <p class="font-mono text-sm">
+          /ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade<br>
+          /ip dns set allow-remote-requests=yes
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 17: Praktikum - Integrasi Semua -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Integrasi Semua Konfigurasi
+      </h2>
+      <p class="text-lg mb-6">
+        Gabungkan semua yang telah dipelajari:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Reset konfigurasi router ke default</li>
+        <li>Konfigurasi DHCP Client di interface WAN (ether1)</li>
+        <li>Verifikasi router bisa ping ke 8.8.8.8</li>
+        <li>Setting IP statis di interface LAN (ether2): 192.168.10.1/24</li>
+        <li>Setting NAT (Masquerade) di firewall</li>
+        <li>Setting DNS "Allow Remote Requests"</li>
+        <li>Test dari klien: beri IP 192.168.10.2/24, gateway 192.168.10.1</li>
+        <li>Ping dari klien ke 8.8.8.8 dan coba buka browser</li>
+      </ol>
+    </div>
+
+    <!-- Slide 18: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>NAT (Network Address Translation) mengubah alamat IP paket saat melewati router</li>
+        <li>Masquerade adalah jenis NAT paling umum untuk membagikan internet</li>
+        <li>Rule NAT dibuat di IP > Firewall > NAT dengan Chain srcnat dan Action masquerade</li>
+        <li>Out. Interface harus diisi dengan interface WAN</li>
+        <li>Setting DNS "Allow Remote Requests" agar klien bisa pakai router sebagai DNS</li>
+        <li>NAT memungkinkan banyak perangkat lokal akses internet dengan 1 IP Public</li>
+      </ul>
+    </div>
+
+    <!-- Slide 19: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

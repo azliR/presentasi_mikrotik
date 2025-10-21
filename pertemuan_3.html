@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subnetting - Memecah Jaringan</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Subnetting - Memecah Jaringan
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 3: Konsep CIDR dan Pembagian Jaringan
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Apa itu CIDR (Classless Inter-Domain Routing)?</li>
+        <li>Mengapa subnetting penting?</li>
+        <li>Cara menghitung jumlah host untuk subnet mask umum</li>
+        <li>Menentukan Network ID dan Broadcast ID</li>
+        <li>Studi kasus: subnetting dengan CIDR /26, /27, /28</li>
+        <li>Latihan perhitungan subnetting di atas kertas</li>
+        <li>Implementasi subnetting di MikroTik dan laptop</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Apa itu Subnetting? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Apa itu Subnetting?</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        Subnetting adalah proses membagi jaringan besar menjadi jaringan-jaringan kecil yang lebih kecil (subnet) untuk efisiensi dan manajemen.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Menghemat IP</h3>
+          <p>Gunakan hanya IP yang dibutuhkan</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Meningkatkan Keamanan</h3>
+          <p>Pembatasan akses antar subnet</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Mengurangi Lalu Lintas Jaringan</h3>
+          <p>Subnet mengurangi collision domain</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Apa itu CIDR? -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        CIDR (Classless Inter-Domain Routing)
+      </h2>
+      <div class="theme-panel-soft p-8 rounded-lg backdrop-blur-sm">
+        <p class="text-xl text-center font-mono">192.168.10.0/<strong>26</strong></p>
+        <p class="mt-6 text-center text-lg">Artinya: Jumlah bit yang digunakan untuk network ID</p>
+        <div class="grid grid-cols-3 gap-4 mt-8">
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">/24</p>
+            <p class="text-sm theme-muted">256 host</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">/26</p>
+            <p class="text-sm theme-muted">64 host</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="font-bold text-lg">/28</p>
+            <p class="text-sm theme-muted">16 host</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: CIDR vs Subnet Mask -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        CIDR vs Subnet Mask
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">CIDR Notation</h3>
+          <ul class="space-y-3">
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/24</span>
+              <span>255.255.255.0</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/25</span>
+              <span>255.255.255.128</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/26</span>
+              <span>255.255.255.192</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/27</span>
+              <span>255.255.255.224</span>
+            </li>
+            <li class="flex justify-between">
+              <span>/28</span>
+              <span>255.255.255.240</span>
+            </li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Jumlah Host</h3>
+          <ul class="space-y-3">
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/24</span>
+              <span>254 host</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/25</span>
+              <span>126 host</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/26</span>
+              <span>62 host</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+              <span>/27</span>
+              <span>30 host</span>
+            </li>
+            <li class="flex justify-between">
+              <span>/28</span>
+              <span>14 host</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Rumus Subnetting -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Rumus Dasar Subnetting
+      </h2>
+      <div class="theme-panel p-6 rounded-lg">
+        <h3 class="font-bold text-lg mb-4">Jumlah Host per Subnet</h3>
+        <p class="text-xl font-mono mb-6">2<sup>(32-n)</sup> - 2</p>
+        <p>Dimana <strong>n</strong> adalah jumlah bit network dalam CIDR</p>
+        
+        <div class="mt-8">
+          <h3 class="font-bold text-lg mb-4">Jumlah Subnet</h3>
+          <p class="text-xl font-mono">2<sup>(n-24)</sup> untuk kelas C (jika subnetting dari /24)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Contoh Perhitungan Subnet /26 -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Contoh Perhitungan: /26
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <p class="font-bold text-lg">IP: 192.168.10.0/26</p>
+        <div class="mt-4 grid grid-cols-2 gap-4">
+          <div>
+            <p><strong>Subnet Mask:</strong> 255.255.255.192</p>
+            <p><strong>Jumlah Bit Host:</strong> 32-26 = 6 bit</p>
+            <p><strong>Jumlah Host:</strong> 2<sup>6</sup> - 2 = 62 host</p>
+          </div>
+          <div>
+            <p><strong>Network ID:</strong> 192.168.10.0</p>
+            <p><strong>IP Pertama:</strong> 192.168.10.1</p>
+            <p><strong>IP Terakhir:</strong> 192.168.10.62</p>
+            <p><strong>Broadcast ID:</strong> 192.168.10.63</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono text-center">Subnet berikutnya: 192.168.10.64/26</p>
+      </div>
+    </div>
+
+    <!-- Slide 8: Tabel CIDR Umum -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Tabel CIDR Umum
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full bg-white/80 dark:bg-slate-800 rounded-lg overflow-hidden">
+          <thead>
+            <tr class="bg-brand-100 dark:bg-brand-900/50">
+              <th class="py-3 px-4 text-left">CIDR</th>
+              <th class="py-3 px-4 text-left">Subnet Mask</th>
+              <th class="py-3 px-4 text-left">Jumlah Host</th>
+              <th class="py-3 px-4 text-left">Contoh</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+            <tr>
+              <td class="py-3 px-4">/24</td>
+              <td class="py-3 px-4">255.255.255.0</td>
+              <td class="py-3 px-4">254</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">/25</td>
+              <td class="py-3 px-4">255.255.255.128</td>
+              <td class="py-3 px-4">126</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">/26</td>
+              <td class="py-3 px-4">255.255.255.192</td>
+              <td class="py-3 px-4">62</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">/27</td>
+              <td class="py-3 px-4">255.255.255.224</td>
+              <td class="py-3 px-4">30</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">/28</td>
+              <td class="py-3 px-4">255.255.255.240</td>
+              <td class="py-3 px-4">14</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">/29</td>
+              <td class="py-3 px-4">255.255.255.248</td>
+              <td class="py-3 px-4">6</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">/30</td>
+              <td class="py-3 px-4">255.255.255.252</td>
+              <td class="py-3 px-4">2</td>
+              <td class="py-3 px-4">192.168.1.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Slide 9: Menentukan Network dan Broadcast ID -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Menentukan Network ID dan Broadcast ID
+      </h2>
+      <p class="text-xl mb-6">
+        Studi kasus: Jika diberikan IP 192.168.10.45/26, berapa Network ID dan Broadcast ID-nya?
+      </p>
+      <div class="theme-panel p-6 rounded-lg">
+        <h3 class="font-bold text-lg mb-4">Langkah-langkah:</h3>
+        <ol class="list-decimal list-inside space-y-3">
+          <li>CIDR /26 = 26 bit network, 6 bit host</li>
+          <li>Subnet mask = 255.255.255.192</li>
+          <li>Block size = 256 - 192 = 64 (jumlah IP dalam satu subnet)</li>
+          <li>Cari kelipatan 64 yang paling mendekati 45: 0, 64, 128, 192</li>
+          <li>192.168.10.0 adalah Network ID (kelipatan sebelum 45)</li>
+          <li>192.168.10.63 adalah Broadcast ID (Network ID + 63)</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Slide 10: Praktik - Perhitungan Subnet -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktik: Perhitungan Subnet
+      </h2>
+      <p class="text-lg mb-6">
+        Hitung untuk IP 192.168.10.1/27:
+      </p>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Network ID</h3>
+          <p>192.168.10.0</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Broadcast ID</h3>
+          <p>192.168.10.31</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Pertama</h3>
+          <p>192.168.10.1</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Terakhir</h3>
+          <p>192.168.10.30</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Subnet berikutnya:</strong> 192.168.10.32/27
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Studi Kasus Soal Ujian -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Studi Kasus: Soal Ujian
+      </h2>
+      <p class="text-lg mb-6">
+        "Jika ada IP 192.168.10.1/26, berapa IP pertama, IP terakhir, dan alamat broadcast-nya?"
+      </p>
+      <div class="theme-panel p-6 rounded-lg">
+        <h3 class="font-bold text-lg mb-4">Jawaban:</h3>
+        <ul class="space-y-3">
+          <li><strong>Network ID:</strong> 192.168.10.0</li>
+          <li><strong>IP Pertama (Host):</strong> 192.168.10.1</li>
+          <li><strong>IP Terakhir (Host):</strong> 192.168.10.62</li>
+          <li><strong>Broadcast ID:</strong> 192.168.10.63</li>
+          <li><strong>Jumlah Host Tersedia:</strong> 62</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 12: Kalkulator IP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">
+        Kalkulator IP Online
+      </h2>
+      <p class="text-xl mb-8">
+        Untuk mengecek perhitungan subnetting secara cepat:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">IPv4 Subnet Calculator</h3>
+          <p>Masukkan IP dan CIDR, akan menampilkan semua informasi subnet</p>
+          <p class="mt-4 text-blue-400">Contoh: www.subnet-calculator.com</p>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Kegunaannya:</h3>
+          <ul class="space-y-2">
+            <li>Verifikasi perhitungan manual</li>
+            <li>Menentukan subnet dengan cepat</li>
+            <li>Memahami hubungan IP dan subnet</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Implementasi di MikroTik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Implementasi Subnet di MikroTik
+      </h2>
+      <p class="text-lg mb-6">
+        Menyesuaikan IP Address di MikroTik dan laptop menggunakan berbagai subnet mask
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke <strong>IP > Addresses</strong> di WinBox</li>
+        <li>Klik <strong>+</strong> untuk menambah IP Address baru</li>
+        <li>Pilih interface (misalnya: ether2)</li>
+        <li>Masukkan alamat IP dengan CIDR (contoh: 192.168.10.1/26)</li>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono"><strong>Contoh:</strong> 192.168.10.1/26</p>
+        <p>Artinya: IP 192.168.10.1 dengan subnet mask 255.255.255.192</p>
+      </div>
+    </div>
+
+    <!-- Slide 14: Praktikum - Ubah-ubah IP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Mengubah-ubah IP Menggunakan Subnet
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Atur IP router dengan subnet /25: 192.168.10.1/25</li>
+        <li>Atur IP laptop dengan subnet /25: 192.168.10.2/25</li>
+        <li>Cek konektivitas: ping dari laptop ke router</li>
+        <li>Ulangi dengan subnet /26: 192.168.10.1/26 dan 192.168.10.2/26</li>
+        <li>Perhatikan dampak penggunaan subnet mask yang berbeda terhadap konektivitas</li>
+      </ol>
+      <div class="mt-6 p-4 bg-yellow-900/30 rounded-lg border border-yellow-500">
+        <p class="text-yellow-300">
+          <strong>Perhatian:</strong> Pastikan IP router dan laptop berada dalam subnet yang sama agar bisa saling terhubung!
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 15: Latihan Soal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Latihan Soal
+      </h2>
+      <div class="space-y-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg">Soal 1:</h3>
+          <p>Untuk IP 192.168.10.1/27, tentukan Network ID dan Broadcast ID!</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg">Soal 2:</h3>
+          <p>Jika sebuah jaringan membutuhkan 28 alamat IP untuk host, subnet mask mana yang paling efisien?</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg">Soal 3:</h3>
+          <p>Sebutkan 4 alamat IP pertama dan 4 alamat IP terakhir dari subnet 192.168.10.0/28!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 16: Jawaban Latihan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Jawaban Latihan
+      </h2>
+      <div class="space-y-6">
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg">Soal 1:</h3>
+          <p>192.168.10.1/27 → Network ID: 192.168.10.0, Broadcast: 192.168.10.31</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg">Soal 2:</h3>
+          <p>/27 (30 host tersedia) karena /28 hanya memberikan 14 host</p>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg">Soal 3:</h3>
+          <p>IP pertama: 192.168.10.1, 192.168.10.2, 192.168.10.3, 192.168.10.4</p>
+          <p>IP terakhir: 192.168.10.13, 192.168.10.14, 192.168.10.15, 192.168.10.16</p>
+          <p>(subnet 192.168.10.0/28: 1-14, karena 0=network dan 15=broadcast)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 17: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>Subnetting membagi jaringan besar menjadi jaringan kecil yang lebih efisien</li>
+        <li>CIDR (/24, /25, /26, dst) menunjukkan jumlah bit network dalam IP</li>
+        <li>Subnetting penting untuk efisiensi IP dan keamanan jaringan</li>
+        <li>Jumlah host dalam subnet = 2^(jumlah bit host) - 2</li>
+        <li>Dalam soal ujian sering muncul perhitungan subnet dengan CIDR /26, /27, /28</li>
+        <li>Network ID adalah alamat awal subnet, Broadcast ID adalah alamat akhir</li>
+      </ul>
+    </div>
+
+    <!-- Slide 18: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

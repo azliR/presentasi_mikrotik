@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finalisasi Konfigurasi DHCP & Statis</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Finalisasi Konfigurasi DHCP & Statis
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 8: DHCP Server & IP Statis
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Review pembuatan DHCP Server</li>
+        <li>Membuat DHCP Server untuk jaringan Guru dan Siswa</li>
+        <li>Setting IP Statis untuk jaringan Tata Usaha</li>
+        <li>Setting IP di sisi klien (komputer Windows/Linux)</li>
+        <li>Verifikasi dan testing konfigurasi</li>
+        <li>Pengujian konektivitas antar jaringan</li>
+        <li>Menyelesaikan semua konfigurasi sesuai soal ujian</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Review DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-6">Review DHCP Server</h2>
+      <p class="text-xl mb-8 leading-relaxed">
+        DHCP Server memberikan IP Address secara otomatis kepada klien dalam jaringan.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Pool</h3>
+          <p>Menentukan rentang IP yang akan dibagikan</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Network</h3>
+          <p>Menentukan gateway, DNS, dan opsi jaringan</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP Server</h3>
+          <p>Menentukan interface dan mengaktifkan layanan</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: DHCP Server vs IP Statis -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        DHCP Server vs IP Statis
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2 text-center">DHCP Server</h3>
+          <ul class="space-y-3 mt-4">
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>IP diberikan otomatis</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>Cocok untuk jaringan besar</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>Cocok untuk Siswa & Guru</span>
+            </li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2 text-center">IP Statis</h3>
+          <ul class="space-y-3 mt-4">
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>IP diatur manual</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>Konfigurasi tetap</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>Cocok untuk TU (stabilitas)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Membuat DHCP Server untuk Siswa -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Membuat DHCP Server untuk Jaringan Siswa
+      </h2>
+      <p class="text-lg mb-6">
+        Berdasarkan IP yang telah ditentukan di pertemuan sebelumnya:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <p>ether2 (Siswa)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Gateway</h3>
+          <p>192.168.10.1 (IP router untuk subnet siswa)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Rentang IP</h3>
+          <p>192.168.10.2 - 192.168.10.62</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS</h3>
+          <p>8.8.8.8 (atau dari ISP)</p>
+        </div>
+      </div>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">Menggunakan wizard: IP > DHCP Server > DHCP Setup</p>
+      </div>
+    </div>
+
+    <!-- Slide 6: Membuat DHCP Server untuk Guru -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Membuat DHCP Server untuk Jaringan Guru
+      </h2>
+      <p class="text-lg mb-6">
+        Berdasarkan IP yang telah ditentukan:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <p>ether3 (Guru)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Gateway</h3>
+          <p>192.168.10.65 (IP router untuk subnet guru)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Rentang IP</h3>
+          <p>192.168.10.66 - 192.168.10.126</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DNS</h3>
+          <p>8.8.8.8 (atau dari ISP)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Konfigurasi DHCP Server via Wizard -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi DHCP Server via Wizard
+      </h2>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Arahkan ke menu <strong>IP > DHCP Server > DHCP Setup</strong> di WinBox</li>
+        <li>Pilih interface yang akan diberi DHCP server (ether2 untuk siswa, ether3 untuk guru)</li>
+        <li>Isi IP Gateway sesuai dengan IP router untuk subnet tersebut</li>
+        <li>Isi rentang IP untuk klien (dari IP gateway+1 hingga batas subnet)</li>
+        <li>Isi DNS Server (misal: 8.8.8.8)</li>
+        <li>Klik <strong>OK</strong> untuk menyelesaikan konfigurasi</li>
+      </ol>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Langkah ini mencakup Langkah Kerja d pada soal:</strong> Membuat DHCP Server untuk Guru dan Siswa.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 8: Konfigurasi Manual DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Konfigurasi Manual DHCP Server
+      </h2>
+      <p class="text-lg mb-6">
+        Jika tidak menggunakan wizard, konfigurasi secara bertahap:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li><strong>IP Pool:</strong> IP > Pool > Tambah, misal: name=siswa_pool, ranges=192.168.10.2-192.168.10.62</li>
+        <li><strong>DHCP Network:</strong> IP > DHCP Server > Networks > Tambah, misal: address=192.168.10.0/26, gateway=192.168.10.1, dns-server=8.8.8.8</li>
+        <li><strong>DHCP Server:</strong> IP > DHCP Server > Servers > Tambah, misal: name=siswa_server, interface=ether2, address-pool=siswa_pool</li>
+        <li>Ulangi untuk jaringan guru dengan IP dan rentang yang sesuai</li>
+      </ol>
+    </div>
+
+    <!-- Slide 9: Setting IP Statis untuk TU -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP Statis untuk Jaringan TU
+      </h2>
+      <p class="text-lg mb-6">
+        Berdasarkan soal ujian, TU menggunakan IP Statis:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Interface</h3>
+          <p>ether4 (Tata Usaha)</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Router TU</h3>
+          <p>192.168.10.129/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">PC TU IP</h3>
+          <p>Menurut soal (contoh): 192.168.10.130/26</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Gateway</h3>
+          <p>192.168.10.129</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>Langkah ini mencakup Langkah Kerja e pada soal:</strong> Setting IP Statis untuk jaringan Tata Usaha.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 10: Setting IP di Sisi Klien -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP di Sisi Klien (Windows)
+      </h2>
+      <p class="text-lg mb-6">
+        Untuk komputer yang terhubung ke jaringan TU (IP Statis):
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka <strong>Control Panel > Network and Internet > Network Connections</strong></li>
+        <li>Klik kanan koneksi jaringan > <strong>Properties</strong></li>
+        <li>Pilih <strong>Internet Protocol Version 4 (TCP/IPv4)</strong> > <strong>Properties</strong></li>
+        <li>Pilih <strong>Use the following IP address</strong></li>
+        <li>Masukkan:
+          <ul class="list-disc list-inside ml-6 mt-2">
+            <li><strong>IP Address:</strong> Sesuai tabel soal (misal: 192.168.10.130)</li>
+            <li><strong>Subnet Mask:</strong> 255.255.255.192 (/26)</li>
+            <li><strong>Default Gateway:</strong> IP router TU (misal: 192.168.10.129)</li>
+            <li><strong>DNS:</strong> 8.8.8.8 atau DNS dari ISP</li>
+          </ul>
+        </li>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+      </ol>
+    </div>
+
+    <!-- Slide 11: Setting IP di Sisi Klien (DHCP) -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Setting IP di Sisi Klien untuk Siswa & Guru (DHCP)
+      </h2>
+      <p class="text-lg mb-6">
+        Untuk komputer yang terhubung ke jaringan Siswa & Guru (DHCP):
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka <strong>Control Panel > Network and Internet > Network Connections</strong></li>
+        <li>Klik kanan koneksi jaringan > <strong>Properties</strong></li>
+        <li>Pilih <strong>Internet Protocol Version 4 (TCP/IPv4)</strong> > <strong>Properties</strong></li>
+        <li>Pilih <strong>Obtain an IP address automatically</strong></li>
+        <li>Pilih <strong>Obtain DNS server address automatically</strong></li>
+        <li>Klik <strong>OK</strong> untuk menyimpan</li>
+        <li>Refresh koneksi: <code>ipconfig /release</code> lalu <code>ipconfig /renew</code></li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p><strong>Perbedaan utama:</strong> DHCP untuk Siswa & Guru, Statis untuk TU</p>
+      </div>
+    </div>
+
+    <!-- Slide 12: Verifikasi DHCP Server -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Verifikasi DHCP Server
+      </h2>
+      <p class="text-lg mb-6">
+        Pastikan DHCP server aktif dan berfungsi:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Buka menu <strong>IP > DHCP Server</strong> di WinBox</li>
+        <li>Periksa tab <strong>Servers</strong> untuk melihat DHCP server aktif</li>
+        <li>Periksa tab <strong>Leases</strong> untuk melihat klien yang menerima IP</li>
+        <li>Perhatikan kolom <strong>Status</strong> dan <strong>Active Address</strong></li>
+        <li>Perhatikan kolom <strong>Expires in</strong> untuk melihat sisa waktu lease</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">Server: siswa_server | Interface: ether2 | Status: active</p>
+      </div>
+    </div>
+
+    <!-- Slide 13: Testing Konektivitas -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Testing Konektivitas dari Klien
+      </h2>
+      <p class="text-lg mb-6">
+        Lakukan testing dari berbagai jenis klien:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">PC Siswa</h3>
+          <p>Setting DHCP, ping ke gateway siswa</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">PC Guru</h3>
+          <p>Setting DHCP, ping ke gateway guru</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">PC TU</h3>
+          <p>Setting IP statis, ping ke gateway TU</p>
+        </div>
+      </div>
+      <div class="mt-6 p-4 bg-yellow-900/30 rounded-lg border border-yellow-500">
+        <p class="text-yellow-300">
+          <strong>Catatan:</strong> Pastikan sudah terjadi cross-connection antar jaringan setelah NAT diatur dengan benar.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 14: Pengujian Lintas Jaringan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Pengujian Lintas Jaringan
+      </h2>
+      <p class="text-lg mb-6">
+        Setelah semua konfigurasi selesai, lakukan pengujian:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>PC Siswa ping ke Gateway Guru (192.168.10.65)</li>
+        <li>PC Guru ping ke Gateway Siswa (192.168.10.1)</li>
+        <li>PC TU ping ke Gateway Siswa (192.168.10.1)</li>
+        <li>PC Siswa ping ke Gateway TU (192.168.10.129)</li>
+        <li>Semua PC ping ke 8.8.8.8 (harus bisa internet)</li>
+      </ol>
+      <div class="mt-6 theme-panel p-4 rounded-lg">
+        <p class="font-mono">Perintah: ping 192.168.10.x (sesuai gateway tujuan)</p>
+      </div>
+    </div>
+
+    <!-- Slide 15: Troubleshooting -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Klien tidak dapat IP</h3>
+          <p>Periksa DHCP server dan interface</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak bisa ping antar jaringan</h3>
+          <p>Cek NAT dan routing</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak bisa internet</h3>
+          <p>Cek DHCP client WAN dan NAT</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP statis tidak konfigurasi</h3>
+          <p>Cek kesesuaian subnet mask</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 16: Perintah Terminal Lengkap -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Perintah Terminal untuk Semua Konfigurasi
+      </h2>
+      <pre class="bg-slate-900 text-green-400 p-4 rounded-lg text-sm">
+# Membuat IP Pool untuk Siswa
+/ip pool add name=siswa_pool ranges=192.168.10.2-192.168.10.62
+# DHCP Network untuk Siswa
+/ip dhcp-server network add address=192.168.10.0/26 gateway=192.168.10.1 dns-server=8.8.8.8
+# DHCP Server untuk Siswa
+/ip dhcp-server add name=siswa_server interface=ether2 address-pool=siswa_pool disabled=no
+
+# Membuat IP Pool untuk Guru
+/ip pool add name=guru_pool ranges=192.168.10.66-192.168.10.126
+# DHCP Network untuk Guru
+/ip dhcp-server network add address=192.168.10.64/26 gateway=192.168.10.65 dns-server=8.8.8.8
+# DHCP Server untuk Guru
+/ip dhcp-server add name=guru_server interface=ether3 address-pool=guru_pool disabled=no
+      </pre>
+    </div>
+
+    <!-- Slide 17: Ringkasan Konfigurasi Soal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Ringkasan Konfigurasi Soal
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-blue-100 dark:bg-blue-900/50 p-4 rounded-lg">
+            <h3 class="font-bold text-blue-700 dark:text-blue-300 mb-2">Siswa (ether2)</h3>
+            <p>IP Router: 192.168.10.1/26</p>
+            <p>DHCP Server: Aktif</p>
+            <p>Range: .2 - .62</p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900/50 p-4 rounded-lg">
+            <h3 class="font-bold text-green-700 dark:text-green-300 mb-2">Guru (ether3)</h3>
+            <p>IP Router: 192.168.10.65/26</p>
+            <p>DHCP Server: Aktif</p>
+            <p>Range: .66 - .126</p>
+          </div>
+          <div class="bg-yellow-100 dark:bg-yellow-900/50 p-4 rounded-lg">
+            <h3 class="font-bold text-yellow-700 dark:text-yellow-300 mb-2">TU (ether4)</h3>
+            <p>IP Router: 192.168.10.129/26</p>
+            <p>IP Statis: untuk klien</p>
+            <p>Range: .130 - .190</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 18: Praktikum Integrasi -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Praktikum: Integrasi Semua Konfigurasi
+      </h2>
+      <p class="text-lg mb-6">
+        Gabungkan semua yang telah dipelajari:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Reset konfigurasi router ke default</li>
+        <li>Konfigurasi DHCP Client di interface WAN (ether1)</li>
+        <li>Setting NAT (Masquerade) untuk internet sharing</li>
+        <li>Setting IP statis di interface LAN (ether2: 192.168.10.1/26, ether3: 192.168.10.65/26, ether4: 192.168.10.129/26)</li>
+        <li>Buat DHCP Server untuk jaringan Siswa (ether2)</li>
+        <li>Buat DHCP Server untuk jaringan Guru (ether3)</li>
+        <li>Setting IP Statis untuk klien TU dengan gateway ke 192.168.10.129</li>
+        <li>Test konektivitas dari semua jenis klien</li>
+      </ol>
+    </div>
+
+    <!-- Slide 19: Rangkuman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>DHCP Server digunakan untuk Guru dan Siswa agar mudah manajemen IP</li>
+        <li>IP Statis digunakan untuk TU untuk kestabilan konfigurasi</li>
+        <li>Gunakan wizard atau konfigurasi manual untuk membuat DHCP Server</li>
+        <li>Verifikasi bahwa semua klien bisa mendapatkan IP dengan benar</li>
+        <li>Uji konektivitas antar jaringan dan ke internet</li>
+        <li>Ini mencakup Langkah Kerja d dan e pada soal ujian</li>
+      </ul>
+    </div>
+
+    <!-- Slide 20: Tanya Jawab -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <h2 class="text-6xl font-black">Diskusi & Tanya Jawab</h2>
+      <p class="mt-4 text-2xl theme-muted">Terima Kasih</p>
+    </div>
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>

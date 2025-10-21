@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ulasan, Troubleshooting, dan Ujian Akhir</title>
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./public/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./public/favicon-32x32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./public/favicon-16x16.png" />
+    <link rel="icon" href="./public/favicon.ico" sizes="any" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                200: "#c7d2fe",
+                300: "#a5b4fc",
+                400: "#818cf8",
+                500: "#6366f1",
+                600: "#4f46e5",
+                700: "#4338ca",
+                800: "#3730a3",
+                900: "#312e81",
+              },
+            },
+            boxShadow: {
+              glow: "0 10px 40px rgba(99, 102, 241, 0.35)",
+            },
+          },
+        },
+        darkMode: "class",
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap"
+      rel="stylesheet" />
+    <!-- Syntax Highlighting CSS (Atom One Dark theme) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="public/canvas.css" />
+    <style>
+      .bg-grid {
+        background-image: radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .glass {
+        backdrop-filter: saturate(140%) blur(10px);
+        -webkit-backdrop-filter: saturate(140%) blur(10px);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-brand-50 via-white to-brand-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-800 dark:text-slate-100">
+    <!-- Slide 1: Halaman Judul -->
+    <div
+      class="slide active flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+            Ulasan, Troubleshooting, dan Ujian Akhir
+          </h1>
+          <p class="mt-4 text-xl md:text-2xl theme-muted">
+            Pertemuan 10: Final Check & Ujian Praktik
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Agenda Pertemuan -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Agenda Pertemuan</h2>
+      <ul class="space-y-3 text-lg list-disc list-inside">
+        <li>Sesi tanya jawab dan pembahasan masalah umum</li>
+        <li>Final check pemahaman siswa</li>
+        <li>Pembahasan troubleshooting umum</li>
+        <li>Persiapan menghadapi ujian praktik</li>
+        <li>Rekap semua konsep penting MikroTik</li>
+        <li>Strategi mengerjakan soal ujian</li>
+        <li>Pelaksanaan ujian praktik</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3: Sesi Tanya Jawab -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">Sesi Tanya Jawab</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Topik yang Sering Ditanyakan</h3>
+          <ul class="space-y-2 mt-4">
+            <li>• Perbedaan DHCP Server dan DHCP Client</li>
+            <li>• Konfigurasi NAT (Masquerade)</li>
+            <li>• Perhitungan subnetting CIDR</li>
+            <li>• Urutan konfigurasi saat ujian</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+          <h3 class="font-bold text-xl mb-2">Kesulitan Umum Siswa</h3>
+          <ul class="space-y-2 mt-4">
+            <li>• Salah menentukan interface</li>
+            <li>• Kesalahan perhitungan subnet</li>
+            <li>• Lupa membuat DHCP Server</li>
+            <li>• Salah setting IP Statis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Troubleshooting Umum -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Troubleshooting Umum
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak Bisa Internet</h3>
+          <p>Cek DHCP Client WAN dan NAT rule</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">IP Tidak Sesuai</h3>
+          <p>Cocokkan dengan soal ujian</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Klien Tidak Dapat IP</h3>
+          <p>Cek DHCP Server dan IP Pool</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Salah Interface</h3>
+          <p>ether2=Siswa, ether3=Guru, ether4=TU</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tidak Bisa Ping</h3>
+          <p>Cek gateway dan subnet</p>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Rule NAT Tidak Aktif</h3>
+          <p>Cek chain srcnat dan interface</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Solusi Tidak Bisa Internet -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Solusi: Tidak Bisa Internet
+      </h2>
+      <p class="text-lg mb-6">
+        Langkah-langkah untuk menyelesaikan masalah internet:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Periksa WAN</h3>
+          <ol class="list-decimal list-inside">
+            <li>Apakah kabel WAN terpasang?</li>
+            <li>Apakah DHCP Client aktif?</li>
+            <li>Apakah ada IP dari ISP?</li>
+          </ol>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Periksa NAT</h3>
+          <ol class="list-decimal list-inside">
+            <li>Apakah rule NAT ada?</li>
+            <li>Apakah chain srcnat?</li>
+            <li>Apakah out.interface benar?</li>
+          </ol>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg md:col-span-2">
+          <h3 class="font-bold text-lg mb-2">Periksa Klien</h3>
+          <ol class="list-decimal list-inside">
+            <li>Apakah setting gateway benar?</li>
+            <li>Apakah setting DNS benar?</li>
+            <li>Apakah DHCP Server aktif (jika dipakai)?</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Solusi Tidak Dapat IP dari DHCP -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Solusi: Tidak Dapat IP dari DHCP
+      </h2>
+      <p class="text-lg mb-6">
+        Langkah-langkah untuk menyelesaikan masalah DHCP:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Periksa apakah DHCP Server aktif di menu IP > DHCP Server</li>
+        <li>Periksa apakah interface yang benar dipilih (ether2 untuk siswa, ether3 untuk guru)</li>
+        <li>Periksa apakah IP Pool dibuat dengan benar dan rentang valid</li>
+        <li>Periksa apakah DHCP Network dibuat dengan gateway dan DNS yang benar</li>
+        <li>Di sisi klien, pastikan setting IP diubah ke "Obtain an IP address automatically"</li>
+        <li>Lakukan refresh koneksi: <code>ipconfig /release</code> lalu <code>ipconfig /renew</code></li>
+        <li>Cek tab Leases untuk melihat klien yang terhubung</li>
+      </ol>
+    </div>
+
+    <!-- Slide 7: Final Check Pemahaman -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Final Check Pemahaman
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="text-2xl font-bold text-blue-600">✓</p>
+            <p class="font-bold">DHCP Client</p>
+            <p class="text-sm">WAN dapat IP</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="text-2xl font-bold text-blue-600">✓</p>
+            <p class="font-bold">Firewall NAT</p>
+            <p class="text-sm">Internet sharing</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="text-2xl font-bold text-blue-600">✓</p>
+            <p class="font-bold">IP Address</p>
+            <p class="text-sm">Gateway sesuai</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="text-2xl font-bold text-blue-600">✓</p>
+            <p class="font-bold">DHCP Server</p>
+            <p class="text-sm">Siswa & Guru</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="text-2xl font-bold text-blue-600">✓</p>
+            <p class="font-bold">IP Statis</p>
+            <p class="text-sm">TU</p>
+          </div>
+          <div class="bg-white/80 dark:bg-slate-800 p-4 rounded-lg text-center">
+            <p class="text-2xl font-bold text-blue-600">✓</p>
+            <p class="font-bold">Pengujian</p>
+            <p class="text-sm">Semua OK</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Persiapan Ujian Praktik -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Persiapan Menghadapi Ujian Praktik
+      </h2>
+      <p class="text-lg mb-6">
+        Tips dan strategi sebelum menghadapi ujian:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Sebelum Mulai</h3>
+          <ul class="space-y-2">
+            <li>• Baca soal dengan teliti</li>
+            <li>• Pahami IP yang harus digunakan</li>
+            <li>• Siapkan urutan langkah</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Saat Konfigurasi</h3>
+          <ul class="space-y-2">
+            <li>• Reset dulu ke default</li>
+            <li>• Ikuti urutan langkah</li>
+            <li>• Periksa setiap langkah</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Sesudah Selesai</h3>
+          <ul class="space-y-2">
+            <li>• Lakukan semua pengujian</li>
+            <li>• Dokumentasikan hasil</li>
+            <li>• Cek kembali semua konfigurasi</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Tips Tambahan</h3>
+          <ul class="space-y-2">
+            <li>• Jangan panik jika gagal</li>
+            <li>• Gunakan troubleshooting</li>
+            <li>• Waktu penting, latih kecepatan</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Rekap Semua Konsep -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Rekap Semua Konsep Penting
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Jaringan Dasar</h3>
+          <ul class="space-y-2">
+            <li>• IP Address, Subnet Mask, Gateway</li>
+            <li>• CIDR dan Subnetting</li>
+            <li>• Perbedaan WAN dan LAN</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">MikroTik Dasar</h3>
+          <ul class="space-y-2">
+            <li>• Pengenalan WinBox</li>
+            <li>• Koneksi via MAC Address</li>
+            <li>• Reset konfigurasi</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Internet & NAT</h3>
+          <ul class="space-y-2">
+            <li>• DHCP Client untuk WAN</li>
+            <li>• Firewall NAT (Masquerade)</li>
+            <li>• Sharing internet ke lokal</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">DHCP & Pengalamatan</h3>
+          <ul class="space-y-2">
+            <li>• DHCP Server untuk otomasi</li>
+            <li>• IP Statis untuk keamanan</li>
+            <li>• Segmentasi jaringan</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 10: Urutan Konfigurasi Standar -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Urutan Konfigurasi Standar
+      </h2>
+      <p class="text-lg mb-6">
+        Urutan penting untuk sukses dalam konfigurasi MikroTik:
+      </p>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <ol class="list-decimal list-inside space-y-4 text-lg">
+          <li><strong>Reset</strong> - Mulai dengan konfigurasi default</li>
+          <li><strong>DHCP Client</strong> - Konfigurasi interface WAN untuk internet</li>
+          <li><strong>NAT</strong> - Buat rule untuk sharing internet (Masquerade)</li>
+          <li><strong>IP Address</strong> - Setting IP untuk interface LAN (siswa, guru, TU)</li>
+          <li><strong>DHCP Server</strong> - Setting untuk jaringan siswa & guru</li>
+          <li><strong>IP Statis</strong> - Konfigurasi di sisi klien TU</li>
+          <li><strong>Pengujian</strong> - Verifikasi semua fungsi bekerja</li>
+        </ol>
+      </div>
+      <div class="mt-6 p-4 bg-green-900/30 rounded-lg border border-green-500">
+        <p class="text-green-300">
+          <strong>Ingat:</strong> Jika salah satu langkah tidak benar, seluruh sistem akan terpengaruh.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 11: Strategi Mengerjakan Soal -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Strategi Mengerjakan Soal Ujian
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Sebelum Mulai Konfigurasi</h3>
+          <ul class="space-y-2">
+            <li>• Baca soal secara menyeluruh</li>
+            <li>• Pahami IP yang harus digunakan</li>
+            <li>• Identifikasi interface yang digunakan</li>
+            <li>• Tulis catatan kecil jika perlu</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Saat Mengerjakan</h3>
+          <ul class="space-y-2">
+            <li>• Ikuti urutan standar</li>
+            <li>• Verifikasi setiap langkah</li>
+            <li>• Jangan lanjut sebelum yakin</li>
+            <li>• Catat IP yang digunakan</li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg md:col-span-2">
+          <h3 class="font-bold text-lg mb-2">Saat Pengujian</h3>
+          <ul class="space-y-2">
+            <li>• Lakukan semua pengujian yang diminta</li>
+            <li>• Uji lintas jaringan</li>
+            <li>• Uji konektivitas internet</li>
+            <li>• Dokumentasikan hasil pengujian</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 12: Troubleshooting Lengkap -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Troubleshooting Lengkap</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Cek Fisik</h3>
+          <ul class="space-y-2">
+            <li>• Kabel terpasang dengan benar</li>
+            <li>• Interface aktif (status interface)</li>
+            <li>• Indikasi lampu di perangkat</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Cek IP</h3>
+          <ul class="space-y-2">
+            <li>• IP WAN dari ISP</li>
+            <li>• IP LAN sesuai soal</li>
+            <li>• IP klien sesuai konfigurasi</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Cek Layanan</h3>
+          <ul class="space-y-2">
+            <li>• DHCP Client aktif</li>
+            <li>• DHCP Server aktif</li>
+            <li>• NAT (Masquerade) aktif</li>
+          </ul>
+        </div>
+        <div class="theme-panel p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Cek Konektivitas</h3>
+          <ul class="space-y-2">
+            <li>• Ping antar gateway</li>
+            <li>• Ping ke internet</li>
+            <li>• DNS berfungsi</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 13: Kiat Sukses Ujian -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8 text-center">
+        Kiat Sukses Ujian Praktik
+      </h2>
+      <div class="theme-panel-soft p-6 rounded-lg backdrop-blur-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="text-center">
+            <div class="text-4xl text-green-500 font-bold mb-2">1</div>
+            <h3 class="font-bold mb-2">Pahami Konsep</h3>
+            <p class="text-sm">Jangan hanya menghafal, pahami logika di balik setiap konfigurasi</p>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl text-blue-500 font-bold mb-2">2</div>
+            <h3 class="font-bold mb-2">Latih Terus</h3>
+            <p class="text-sm">Lakukan simulasi berkali-kali hingga menjadi kebiasaan</p>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl text-yellow-500 font-bold mb-2">3</div>
+            <h3 class="font-bold mb-2">Tetap Tenang</h3>
+            <p class="text-sm">Jika ada masalah, gunakan troubleshooting secara sistematis</p>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl text-red-500 font-bold mb-2">4</div>
+            <h3 class="font-bold mb-2">Urutan Penting</h3>
+            <p class="text-sm">Ikuti urutan konfigurasi agar tidak ada yang terlewat</p>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl text-purple-500 font-bold mb-2">5</div>
+            <h3 class="font-bold mb-2">Verifikasi</h3>
+            <p class="text-sm">Periksa setiap langkah sebelum melanjutkan ke langkah berikutnya</p>
+          </div>
+          <div class="text-center">
+            <div class="text-4xl text-indigo-500 font-bold mb-2">6</div>
+            <h3 class="font-bold mb-2">Waktu</h3>
+            <p class="text-sm">Manajemen waktu penting, latih kecepatan tanpa mengorbankan ketelitian</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 14: Pengujian Akhir -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Pengujian Akhir - Checklist Lengkap
+      </h2>
+      <p class="text-lg mb-6">
+        Sebelum menyelesaikan ujian, pastikan semua telah terpenuhi:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Konfigurasi</h3>
+          <ul class="space-y-2">
+            <li class="flex items-start">
+              <span class="inline-block w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>DHCP Client aktif (ether1)</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>NAT (Masquerade) aktif</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>IP Address benar di semua interface</span>
+            </li>
+          </ul>
+        </div>
+        <div class="theme-panel-soft p-4 rounded-lg">
+          <h3 class="font-bold text-lg mb-2">Fungsi</h3>
+          <ul class="space-y-2">
+            <li class="flex items-start">
+              <span class="inline-block w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>DHCP Server aktif (siswa & guru)</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>IP Statis di klien TU</span>
+            </li>
+            <li class="flex items-start">
+              <span class="inline-block w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs mr-2 flex-shrink-0">✓</span>
+              <span>Semua pengujian berhasil</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 15: Pelaksanaan Ujian -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-4">
+        Pelaksanaan Ujian Praktik
+      </h2>
+      <p class="text-lg mb-6">
+        Tahapan pelaksanaan ujian praktik:
+      </p>
+      <ol class="list-decimal list-inside space-y-3 text-lg">
+        <li>Guru memberikan soal dengan IP spesifik berdasarkan nomor absen</li>
+        <li>Siswa mereset router ke kondisi default</li>
+        <li>Siswa melakukan semua konfigurasi sesuai soal:
+          <ul class="list-disc list-inside ml-6 mt-2">
+            <li>Langkah a: DHCP Client</li>
+            <li>Langkah b: Firewall NAT</li>
+            <li>Langkah c: IP Address</li>
+            <li>Langkah d: DHCP Server</li>
+            <li>Langkah e: IP Statis</li>
+          </ul>
+        </li>
+        <li>Siswa melakukan pengujian menyeluruh (Langkah f)</li>
+        <li>Siswa mencatat hasil di lembar kerja</li>
+        <li>Guru menilai berdasarkan keakuratan dan kelengkapan konfigurasi</li>
+      </ol>
+      <div class="mt-6 p-4 bg-blue-900/30 rounded-lg border border-blue-500">
+        <p class="text-blue-300">
+          <strong>Sekarang saatnya:</strong> Terapkan semua ilmu yang telah dipelajari dalam ujian praktik.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 16: Rangkuman Akhir -->
+    <div class="slide flex flex-col justify-center p-12 md:p-16">
+      <h2 class="text-4xl font-bold theme-accent mb-8">Rangkuman Akhir</h2>
+      <ul class="space-y-4 text-xl list-disc list-inside">
+        <li>Konfigurasi MikroTik membutuhkan pemahaman menyeluruh tentang jaringan komputer</li>
+        <li>Ikuti urutan konfigurasi standar untuk hasil maksimal</li>
+        <li>Gunakan troubleshooting sistematis saat menghadapi masalah</li>
+        <li>Lakukan simulasi berkali-kali untuk meningkatkan kecepatan dan akurasi</li>
+        <li>Verifikasi setiap langkah sebelum melanjutkan ke langkah berikutnya</li>
+        <li>Siapkan diri secara mental dan teknis untuk menghadapi ujian praktik</li>
+      </ul>
+    </div>
+
+    <!-- Slide 17: Penutup -->
+    <div
+      class="slide flex flex-col items-center justify-center text-center p-8">
+      <div
+        class="bg-gradient-to-r from-blue-500 to-purple-600 p-1 rounded-lg shadow-lg">
+        <div class="theme-panel p-8 rounded-md">
+          <h1 class="text-5xl md:text-6xl font-black tracking-tight">
+            Selamat Ujian!
+          </h1>
+          <p class="mt-4 text-2xl md:text-3xl theme-muted">
+            Terapkan semua ilmu yang telah dipelajari
+          </p>
+        </div>
+      </div>
+      
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl">
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="text-xl font-bold mb-3">Yakin</h3>
+          <p>Kamu telah siap menghadapi ujian</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="text-xl font-bold mb-3">Tenang</h3>
+          <p>Fokus dan ikuti langkah yang telah dipelajari</p>
+        </div>
+        <div class="theme-panel p-6 rounded-lg">
+          <h3 class="text-xl font-bold mb-3">Berhasil</h3>
+          <p>Semoga sukses dalam ujian praktikmu!</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- JS: highlight.js, canvas wrapper, then tools -->
+    <!-- Decorative background similar to index.html -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-[-1]">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full bg-gradient-to-br from-brand-400/40 to-cyan-300/30 blur-3xl"></div>
+      <div class="absolute bottom-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-pink-300/30 to-brand-400/30 blur-3xl"></div>
+      <div class="absolute inset-0 bg-grid opacity-40 dark:opacity-20"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="public/canvas.js"></script>
+    <script src="public/tools.js"></script>
+  </body>
+</html>
